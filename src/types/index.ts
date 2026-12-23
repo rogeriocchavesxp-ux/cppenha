@@ -131,3 +131,25 @@ export type Despesa = {
   origem: string
   observacao: string | null
 }
+
+export type StatusPreMatricula = 'interessado' | 'contatado' | 'aguardando_pagamento' | 'matriculado' | 'desistiu'
+
+export type PreMatricula = {
+  id: string
+  aluno_nome: string
+  data_nascimento: string | null
+  serie_pretendida: string | null
+  ano_pretendido: number
+  responsavel_nome: string | null
+  responsavel_parentesco: string | null
+  telefone: string | null
+  email: string | null
+  origem: string | null
+  observacao: string | null
+  status: StatusPreMatricula
+  valor_pago: number | null
+  pago_em: string | null
+  forma_pagamento: string | null
+  aluno_id: string | null
+  matricula_id: string | null
+}

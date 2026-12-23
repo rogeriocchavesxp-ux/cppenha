@@ -4,6 +4,7 @@ import { AppShell } from '@/components/layout/AppShell'
 import { Card } from '@/components/ui/Card'
 import { listarDespesas } from '@/actions/despesas'
 import { FiltrosDespesas } from '@/components/financeiro/FiltrosDespesas'
+import { AbasFinanceiro } from '@/components/financeiro/AbasFinanceiro'
 import { DespesasTabela } from '@/components/financeiro/DespesasTabela'
 import { CATEGORIAS_DESPESA } from '@/types'
 
@@ -52,10 +53,11 @@ export default async function DespesasPage({ searchParams }: Props) {
     <AppShell
       papel={perfil.papel}
       nomeUsuario={perfil.nome}
-      titulo="Despesas"
-      descricao="Contas pagas e previstas do colégio, por competência."
-      breadcrumb={[{ label: 'Financeiro' }, { label: 'Despesas' }]}
+      titulo="Financeiro"
+      descricao="Receitas (mensalidades) e despesas do colégio."
+      breadcrumb={[{ label: 'Financeiro', href: '/admin/financeiro' }, { label: 'Despesas' }]}
     >
+      <AbasFinanceiro ativa="despesas" />
       {erro && (
         <p role="alert" className="text-sm px-4 py-3 rounded-md mb-5" style={{ background: 'var(--red-100)', color: 'var(--red-600)' }}>
           Não foi possível carregar as despesas: {erro}

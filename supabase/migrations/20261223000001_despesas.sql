@@ -45,3 +45,8 @@ create policy despesas_select on public.despesas for select using (public.pode_g
 create policy despesas_insert on public.despesas for insert with check (public.pode_gerir_despesas());
 create policy despesas_update on public.despesas for update using (public.pode_gerir_despesas()) with check (public.pode_gerir_despesas());
 create policy despesas_delete on public.despesas for delete using (public.pode_gerir_despesas());
+
+-- Permissões de acesso à tabela (a RLS acima decide quais linhas cada usuário enxerga).
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on table public.despesas to authenticated;
+grant execute on function public.pode_gerir_despesas() to authenticated;

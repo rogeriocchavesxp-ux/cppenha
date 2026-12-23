@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { getPerfil } from '@/lib/supabase-server'
 import { AppShell } from '@/components/layout/AppShell'
+import { AbasFinanceiro } from '@/components/financeiro/AbasFinanceiro'
 import { Card } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { listarMensalidades, resumoFinanceiro, atualizarAtrasadas } from '@/actions/mensalidades'
@@ -46,8 +47,10 @@ export default async function FinanceiroAdminPage({ searchParams }: Props) {
       papel={perfil.papel}
       nomeUsuario={perfil.nome}
       titulo="Financeiro"
-      breadcrumb={[{ label: 'Dashboard', href: '/admin' }, { label: 'Financeiro' }]}
+      descricao="Receitas (mensalidades) e despesas do colégio."
+      breadcrumb={[{ label: 'Financeiro' }, { label: 'Receitas' }]}
     >
+      <AbasFinanceiro ativa="receitas" />
       {/* KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <Card>

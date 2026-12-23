@@ -8,6 +8,7 @@ const PUBLIC_ROUTES = ['/', '/auth/callback', '/auth/confirmar', '/recuperar-sen
 // Prefixo de cada portal e os papéis permitidos
 const PORTAL_ROLES: Record<string, Papel[]> = {
   '/admin':      ['admin'],
+  '/admin/financeiro': ['admin', 'secretaria'],
   '/secretaria': ['admin', 'secretaria'],
   '/coordenacao':['admin', 'secretaria', 'coordenador'],
   '/professor':  ['admin', 'secretaria', 'coordenador', 'professor'],
@@ -82,11 +83,12 @@ export async function proxy(request: NextRequest) {
   const papel = perfil.papel as Papel
 
   // Verifica permissão para o portal solicitado
-  for (const [prefix, roles] of Object.entries(PORTAL_ROLES)) {
-    if (path.startsWith(prefix) && !roles.includes(papel)) {
-      const home = PAPEL_HOME[papel]
-      return redirecionar(new URL(home, request.url), middleware.response)
-    }
+  // Vale a regra do prefixo mais específico (ex.: /admin/financeiro libera a secretaria)
+  const portal = Object.entries(PORTAL_ROLES)
+    .filter(([prefix]) => path === prefix || path.startsWith(prefix + '/'))
+    .sort((a, b) => b[0].length - a[0].length)[0]
+  if (portal && !portal[1].includes(papel)) {
+    return redirecionar(new URL(PAPEL_HOME[papel], request.url), middleware.response)
   }
 
   return middleware.response

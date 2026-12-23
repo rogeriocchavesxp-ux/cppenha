@@ -89,7 +89,7 @@ export async function criarDespesa(dados: Dados) {
     const sb = await exigirGestor()
     const { error } = await sb.from('despesas').insert({ ...validar(dados), origem: 'manual' })
     if (error) throw new Error(error.message)
-    revalidatePath('/secretaria/despesas')
+    revalidatePath('/admin/financeiro/despesas')
     return {}
   })
 }
@@ -104,7 +104,7 @@ export async function atualizarDespesa(id: string, dados: Dados) {
       .select('id')
     if (error) throw new Error(error.message)
     if (!data || data.length === 0) throw new ErroUsuario('Despesa não encontrada ou sem permissão.')
-    revalidatePath('/secretaria/despesas')
+    revalidatePath('/admin/financeiro/despesas')
     return {}
   })
 }
@@ -120,7 +120,7 @@ export async function marcarComoPaga(id: string, dataPagamento: string) {
       .select('id')
     if (error) throw new Error(error.message)
     if (!data || data.length === 0) throw new ErroUsuario('Despesa não encontrada ou sem permissão.')
-    revalidatePath('/secretaria/despesas')
+    revalidatePath('/admin/financeiro/despesas')
     return {}
   })
 }
@@ -131,7 +131,7 @@ export async function excluirDespesa(id: string) {
     const { data, error } = await sb.from('despesas').delete().eq('id', id).select('id')
     if (error) throw new Error(error.message)
     if (!data || data.length === 0) throw new ErroUsuario('Despesa não encontrada ou sem permissão.')
-    revalidatePath('/secretaria/despesas')
+    revalidatePath('/admin/financeiro/despesas')
     return {}
   })
 }
