@@ -13,6 +13,7 @@ const NAV_ITEMS: (NavItem & { icone: string })[] = [
   { label: 'Alunos',        icone: 'alunos',        href: '/secretaria/alunos',  roles: ['admin', 'secretaria'] },
   { label: 'Turmas',        icone: 'turmas',        href: '/secretaria/turmas',  roles: ['admin', 'secretaria'] },
   { label: 'Pré-matrículas', icone: 'prematriculas', href: '/secretaria/pre-matriculas', roles: ['admin', 'secretaria'] },
+  { label: 'Biblioteca',    icone: 'biblioteca',    href: '/secretaria/biblioteca', roles: ['admin', 'secretaria'] },
   { label: 'Matrículas',    icone: 'matriculas',    href: '/secretaria/matriculas', roles: ['admin', 'secretaria'] },
   // Coordenação
   { label: 'Dashboard',     icone: 'dashboard',     href: '/coordenacao',        roles: ['coordenador'] },

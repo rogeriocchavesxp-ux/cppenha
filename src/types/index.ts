@@ -186,3 +186,48 @@ export type MensagemWhatsApp = {
   detalhe: string | null
   criado_em: string
 }
+
+export type Livro = {
+  id: string
+  titulo: string
+  autor: string | null
+  editora: string | null
+  isbn: string | null
+  ano_publicacao: number | null
+  categoria: string | null
+  localizacao: string | null
+  observacao: string | null
+  ativo: boolean
+  total: number
+  disponiveis: number
+  reservas: number
+  exemplares: { id: string; tombo: string; baixado: boolean; motivo_baixa: string | null; emprestado: boolean }[]
+}
+
+export type EmprestimoLivro = {
+  id: string
+  exemplar_id: string
+  livro_id: string
+  titulo: string
+  tombo: string
+  tomador_tipo: 'aluno' | 'colaborador'
+  tomador_nome: string
+  emprestado_em: string
+  prazo_devolucao: string
+  devolvido_em: string | null
+  atrasado: boolean
+  dias_atraso: number
+}
+
+export type ReservaLivro = {
+  id: string
+  livro_id: string
+  titulo: string
+  tomador_tipo: 'aluno' | 'colaborador'
+  tomador_nome: string
+  status: 'ativa' | 'atendida' | 'cancelada'
+  criado_em: string
+  disponivel_agora: boolean
+}
+
+export type Tomador = { tipo: 'aluno' | 'colaborador'; id: string; nome: string; detalhe: string }
