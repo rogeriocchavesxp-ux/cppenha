@@ -24,7 +24,7 @@ function fmt(valor: number) {
 
 export default async function FinanceiroPage({ searchParams }: Props) {
   const perfil = await getPerfil()
-  if (!perfil) redirect('/login')
+  if (!perfil) redirect('/')
 
   const { aluno: alunoId } = await searchParams
   const filhos = await listarMeusFilhos().catch(() => [])

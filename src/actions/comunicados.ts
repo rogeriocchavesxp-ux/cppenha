@@ -21,6 +21,10 @@ export async function criarComunicado(data: {
   turma_id?: string
   aluno_id?: string
 }) {
+  if ((data.destino === 'turma' && !data.turma_id) || (data.destino === 'aluno' && !data.aluno_id)) {
+    throw new Error('Selecione a turma ou o aluno destinatário.')
+  }
+
   const sb = await createSupabaseServer()
   const session = await getSession()
 

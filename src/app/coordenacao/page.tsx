@@ -5,7 +5,7 @@ import { Card, CardHeader, CardTitle } from '@/components/ui/Card'
 
 export default async function CoordenacaoPage() {
   const perfil = await getPerfil()
-  if (!perfil) redirect('/login')
+  if (!perfil) redirect('/')
 
   return (
     <AppShell papel={perfil.papel} nomeUsuario={perfil.nome} titulo="Coordenação Pedagógica">

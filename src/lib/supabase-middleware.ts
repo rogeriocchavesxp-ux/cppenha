@@ -23,5 +23,6 @@ export function createSupabaseMiddleware(request: NextRequest) {
     }
   )
 
-  return { supabase, response }
+  // getter: a resposta é recriada quando a sessão é renovada
+  return { supabase, get response() { return response } }
 }

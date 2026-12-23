@@ -3,7 +3,7 @@ import { createSupabaseMiddleware } from '@/lib/supabase-middleware'
 import type { Papel } from '@/types'
 
 // Rotas públicas que não precisam de autenticação
-const PUBLIC_ROUTES = ['/', '/login', '/auth/callback']
+const PUBLIC_ROUTES = ['/', '/auth/callback', '/auth/confirmar', '/recuperar-senha']
 
 // Prefixo de cada portal e os papéis permitidos
 const PORTAL_ROLES: Record<string, Papel[]> = {
@@ -23,36 +23,43 @@ const PAPEL_HOME: Record<Papel, string> = {
   pai:         '/pais',
 }
 
+function redirecionar(url: URL, origem: NextResponse) {
+  const destino = NextResponse.redirect(url)
+  origem.cookies.getAll().forEach(c => destino.cookies.set(c))
+  return destino
+}
+
 export async function proxy(request: NextRequest) {
-  const { supabase, response } = createSupabaseMiddleware(request)
+  const middleware = createSupabaseMiddleware(request)
+  const { supabase } = middleware
   const { data: { session } } = await supabase.auth.getSession()
   const path = request.nextUrl.pathname
 
   // Rota pública → deixa passar
   if (PUBLIC_ROUTES.some(r => path === r || path.startsWith(r + '/'))) {
-    // Se já logado e for para /login, redireciona para o portal
-    if (session && path === '/login') {
+    // Se já logado e for para a página principal, redireciona para o portal
+    if (session && path === '/') {
       const { data: perfil } = await supabase
         .from('perfis')
-        .select('papel')
+        .select('papel, ativo')
         .eq('id', session.user.id)
         .single()
 
-      const papel = (perfil as any)?.papel as Papel | undefined
-      if (papel && PAPEL_HOME[papel]) {
-        return NextResponse.redirect(new URL(PAPEL_HOME[papel], request.url))
+      const papel = perfil?.papel as Papel | undefined
+      if (perfil?.ativo && papel && PAPEL_HOME[papel]) {
+        return redirecionar(new URL(PAPEL_HOME[papel], request.url), middleware.response)
       }
       // sem perfil → deixa renderizar o login normalmente
-      return response
+      return middleware.response
     }
-    return response
+    return middleware.response
   }
 
   // Sem sessão → redireciona para login
   if (!session) {
-    const loginUrl = new URL('/login', request.url)
+    const loginUrl = new URL('/', request.url)
     loginUrl.searchParams.set('redirect', path)
-    return NextResponse.redirect(loginUrl)
+    return redirecionar(loginUrl, middleware.response)
   }
 
   // Busca o papel do usuário
@@ -64,7 +71,7 @@ export async function proxy(request: NextRequest) {
 
   // Usuário sem perfil ou inativo
   if (!perfil || !perfil.ativo) {
-    return NextResponse.redirect(new URL('/login?erro=acesso_negado', request.url))
+    return redirecionar(new URL('/?erro=acesso_negado', request.url), middleware.response)
   }
 
   const papel = perfil.papel as Papel
@@ -73,11 +80,11 @@ export async function proxy(request: NextRequest) {
   for (const [prefix, roles] of Object.entries(PORTAL_ROLES)) {
     if (path.startsWith(prefix) && !roles.includes(papel)) {
       const home = PAPEL_HOME[papel]
-      return NextResponse.redirect(new URL(home, request.url))
+      return redirecionar(new URL(home, request.url), middleware.response)
     }
   }
 
-  return response
+  return middleware.response
 }
 
 export const config = {

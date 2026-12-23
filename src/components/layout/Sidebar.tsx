@@ -1,5 +1,6 @@
 'use client'
 
+import { MarcaCPP } from '@/components/brand/MarcaCPP'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { Papel, NavItem } from '@/types'
@@ -16,8 +17,8 @@ const NAV_ITEMS: NavItem[] = [
   // Admin / Secretaria
   { label: 'Dashboard',     href: '/admin',              roles: ['admin'] },
   { label: 'Dashboard',     href: '/secretaria',         roles: ['secretaria'] },
-  { label: 'Alunos',        href: '/secretaria/alunos',  roles: ['admin', 'secretaria', 'coordenador'] },
-  { label: 'Turmas',        href: '/secretaria/turmas',  roles: ['admin', 'secretaria', 'coordenador'] },
+  { label: 'Alunos',        href: '/secretaria/alunos',  roles: ['admin', 'secretaria'] },
+  { label: 'Turmas',        href: '/secretaria/turmas',  roles: ['admin', 'secretaria'] },
   { label: 'Matrículas',    href: '/secretaria/matriculas', roles: ['admin', 'secretaria'] },
   // Coordenação
   { label: 'Dashboard',     href: '/coordenacao',        roles: ['coordenador'] },
@@ -59,43 +60,7 @@ export function Sidebar({ papel, nomeUsuario }: Props) {
         className="flex items-center gap-3 px-4 py-4"
         style={{ borderBottom: '1px solid var(--sidebar-border)' }}
       >
-        <div
-          className="shrink-0 flex items-center justify-center rounded-xl"
-          style={{ background: 'var(--gold-500)', width: 46, height: 46, flexShrink: 0 }}
-        >
-          <span
-            style={{
-              fontFamily: 'var(--font-display)',
-              fontSize: '13px',
-              fontWeight: 700,
-              color: 'var(--sidebar-bg)',
-              letterSpacing: '0.05em',
-            }}
-          >
-            CPP
-          </span>
-        </div>
-        <div>
-          <p
-            className="font-display text-white font-semibold leading-tight"
-            style={{ fontSize: '11px', letterSpacing: '0.06em' }}
-          >
-            Colégio Presbiteriano
-          </p>
-          <p
-            style={{
-              color: 'var(--gold-500)',
-              fontSize: '10px',
-              letterSpacing: '0.18em',
-              textTransform: 'uppercase',
-              fontFamily: 'var(--font-display)',
-              fontWeight: '600',
-              marginTop: '2px',
-            }}
-          >
-            da Penha
-          </p>
-        </div>
+        <MarcaCPP fundo="escuro" tamanho="barra" />
       </div>
 
       {/* Nav */}

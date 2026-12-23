@@ -25,7 +25,7 @@ type Props = { params: Promise<{ id: string }> }
 
 export default async function AlunoPage({ params }: Props) {
   const perfil = await getPerfil()
-  if (!perfil) redirect('/login')
+  if (!perfil) redirect('/')
 
   const { id } = await params
   const [aluno, matriculas, responsaveis] = await Promise.all([

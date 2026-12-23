@@ -6,7 +6,7 @@ import { ColaboradoresTable } from '@/components/admin/ColaboradoresTable'
 
 export default async function ColaboradoresPage() {
   const perfil = await getPerfil()
-  if (!perfil) redirect('/login')
+  if (!perfil) redirect('/')
 
   const colaboradores = await listarColaboradores().catch(() => [])
 
@@ -17,7 +17,7 @@ export default async function ColaboradoresPage() {
       titulo="Colaboradores"
       breadcrumb={[{ label: 'Admin', href: '/admin' }, { label: 'Colaboradores' }]}
     >
-      <ColaboradoresTable colaboradores={colaboradores as any} currentUserId={perfil.id} />
+      <ColaboradoresTable colaboradores={colaboradores} currentUserId={perfil.id} />
     </AppShell>
   )
 }

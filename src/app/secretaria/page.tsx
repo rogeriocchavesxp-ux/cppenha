@@ -51,7 +51,7 @@ const STATUS_LABEL: Record<string, string> = {
 
 export default async function SecretariaPage() {
   const perfil = await getPerfil()
-  if (!perfil) redirect('/login')
+  if (!perfil) redirect('/')
 
   const [kpis, recentes] = await Promise.all([getKPIs(), getMatriculasRecentes()])
 

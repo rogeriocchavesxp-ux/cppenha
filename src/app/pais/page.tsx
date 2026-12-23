@@ -12,7 +12,7 @@ const MES_LABEL = ['', 'Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', '
 
 export default async function PaisPage() {
   const perfil = await getPerfil()
-  if (!perfil) redirect('/login')
+  if (!perfil) redirect('/')
 
   const [filhos, comunicados] = await Promise.all([
     listarMeusFilhos().catch(() => []),

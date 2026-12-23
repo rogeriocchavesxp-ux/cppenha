@@ -31,7 +31,7 @@ type Props = {
 
 export default async function MatriculasPage({ searchParams }: Props) {
   const perfil = await getPerfil()
-  if (!perfil) redirect('/login')
+  if (!perfil) redirect('/')
 
   const { status, turma, ano, busca } = await searchParams
 

@@ -7,7 +7,7 @@ import { listarAnosLetivos } from '@/actions/turmas'
 
 export default async function NovaTurmaPage() {
   const perfil = await getPerfil()
-  if (!perfil) redirect('/login')
+  if (!perfil) redirect('/')
 
   const anos = await listarAnosLetivos()
 

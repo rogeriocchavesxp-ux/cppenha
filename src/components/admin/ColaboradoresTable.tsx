@@ -5,11 +5,12 @@ import { useRouter } from 'next/navigation'
 import { Card } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
-import { atualizarColaborador, alternarAtivo } from '@/actions/colaboradores'
-import type { Papel, Perfil } from '@/types'
+import { atualizarColaborador, alternarAtivo, reenviarAcesso } from '@/actions/colaboradores'
+import { ConvidarColaboradorForm } from '@/components/admin/ConvidarColaboradorForm'
+import type { Papel, ColaboradorListado } from '@/types'
 
 interface Props {
-  colaboradores: Perfil[]
+  colaboradores: ColaboradorListado[]
   currentUserId: string
 }
 
@@ -33,7 +34,7 @@ const selectStyle: React.CSSProperties = {
   outline: 'none',
 }
 
-function ColaboradorRow({ c, isSelf }: { c: Perfil; isSelf: boolean }) {
+function ColaboradorRow({ c, isSelf }: { c: ColaboradorListado; isSelf: boolean }) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [editando, setEditando] = useState(false)
@@ -41,6 +42,7 @@ function ColaboradorRow({ c, isSelf }: { c: Perfil; isSelf: boolean }) {
   const [telefone, setTelefone] = useState(c.telefone ?? '')
   const [papel, setPapel] = useState<Papel>(c.papel)
   const [erro, setErro] = useState<string | null>(null)
+  const [aviso, setAviso] = useState<{ erro: boolean; texto: string } | null>(null)
 
   function salvar() {
     startTransition(async () => {
@@ -49,16 +51,35 @@ function ColaboradorRow({ c, isSelf }: { c: Perfil; isSelf: boolean }) {
         setEditando(false)
         setErro(null)
         router.refresh()
-      } catch (e: any) {
-        setErro(e.message)
+      } catch (e) {
+        setErro(e instanceof Error ? e.message : 'Não foi possível salvar.')
       }
     })
   }
 
   function toggleAtivo() {
+    const acao = c.ativo ? 'desativar' : 'reativar'
+    if (!confirm(`Deseja ${acao} o acesso de ${c.nome}?`)) return
     startTransition(async () => {
-      await alternarAtivo(c.id, !c.ativo)
-      router.refresh()
+      try {
+        await alternarAtivo(c.id, !c.ativo)
+        setAviso(null)
+        router.refresh()
+      } catch (e) {
+        setAviso({ erro: true, texto: e instanceof Error ? e.message : 'Não foi possível alterar o acesso.' })
+      }
+    })
+  }
+
+  function reenviar() {
+    if (!confirm(`Enviar um novo link de acesso para ${c.email}?`)) return
+    startTransition(async () => {
+      try {
+        const res = await reenviarAcesso(c.id)
+        setAviso({ erro: false, texto: `Link enviado para ${res.email}.` })
+      } catch (e) {
+        setAviso({ erro: true, texto: e instanceof Error ? e.message : 'Não foi possível reenviar.' })
+      }
     })
   }
 
@@ -98,13 +119,19 @@ function ColaboradorRow({ c, isSelf }: { c: Perfil; isSelf: boolean }) {
     <tr style={{ borderBottom: '1px solid var(--border-soft)' }}>
       <td className="px-5 py-3">
         <p className="font-medium text-sm" style={{ color: 'var(--text-primary)' }}>{c.nome}</p>
-        {c.telefone && <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>{c.telefone}</p>}
+        {c.email && <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>{c.email}</p>}
+        {c.telefone && <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>{c.telefone}</p>}
+        {aviso && (
+          <p className="text-xs mt-1" role="status" style={{ color: aviso.erro ? 'var(--red-600)' : 'var(--green-600)' }}>{aviso.texto}</p>
+        )}
       </td>
       <td className="px-5 py-3">
         <Badge variant={c.papel === 'admin' ? 'warning' : 'info'}>{PAPEL_LABEL[c.papel]}</Badge>
       </td>
       <td className="px-5 py-3">
-        <Badge variant={c.ativo ? 'success' : 'default'}>{c.ativo ? 'Ativo' : 'Inativo'}</Badge>
+        <Badge variant={!c.ativo ? 'default' : c.convitePendente ? 'warning' : 'success'}>
+          {!c.ativo ? 'Inativo' : c.convitePendente ? 'Convite pendente' : 'Ativo'}
+        </Badge>
       </td>
       <td className="px-5 py-3">
         <div className="flex gap-4 justify-end">
@@ -115,6 +142,11 @@ function ColaboradorRow({ c, isSelf }: { c: Perfil; isSelf: boolean }) {
           >
             Editar
           </button>
+          {c.ativo && c.email && (
+            <button onClick={reenviar} disabled={isPending} className="text-xs font-medium" style={{ color: 'var(--navy-700)' }}>
+              Reenviar acesso
+            </button>
+          )}
           {!isSelf && (
             <button
               onClick={toggleAtivo}
@@ -134,12 +166,10 @@ function ColaboradorRow({ c, isSelf }: { c: Perfil; isSelf: boolean }) {
 export function ColaboradoresTable({ colaboradores, currentUserId }: Props) {
   return (
     <>
+      <ConvidarColaboradorForm />
       <div className="flex items-center justify-between mb-5">
         <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
           {colaboradores.length} colaborador{colaboradores.length !== 1 ? 'es' : ''} cadastrado{colaboradores.length !== 1 ? 's' : ''}
-        </p>
-        <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-          Novos colaboradores são cadastrados via painel Supabase → Authentication.
         </p>
       </div>
 

@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { listarMensalidades, resumoFinanceiro, atualizarAtrasadas } from '@/actions/mensalidades'
 import { listarAnosLetivos } from '@/actions/turmas'
+import { FiltrosFinanceiro } from '@/components/financeiro/FiltrosFinanceiro'
 import { GerarMensalidadesForm } from '@/components/financeiro/GerarMensalidadesForm'
 import { RegistrarPagamentoBtn } from '@/components/financeiro/RegistrarPagamentoBtn'
 import { AvisoInadimplenciaBtn } from '@/components/financeiro/AvisoInadimplenciaBtn'
@@ -25,7 +26,7 @@ function fmt(v: number) {
 
 export default async function FinanceiroAdminPage({ searchParams }: Props) {
   const perfil = await getPerfil()
-  if (!perfil) redirect('/login')
+  if (!perfil) redirect('/')
 
   const { status, anoLetivoId, acao } = await searchParams
 
@@ -78,38 +79,11 @@ export default async function FinanceiroAdminPage({ searchParams }: Props) {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Tabela */}
         <div className="lg:col-span-2">
-          {/* Filtros */}
-          <form className="flex gap-3 mb-4 flex-wrap" method="get">
-            <select
-              name="status"
-              defaultValue={status ?? 'todos'}
-              onChange={(e: any) => e.target.form.submit()}
-              style={{
-                background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '6px',
-                padding: '6px 10px', fontSize: '13px', color: 'var(--text-primary)', outline: 'none',
-              }}
-            >
-              <option value="todos">Todos</option>
-              <option value="pendente">Pendentes</option>
-              <option value="atrasado">Atrasadas</option>
-              <option value="pago">Pagas</option>
-            </select>
-            <select
-              name="anoLetivoId"
-              defaultValue={anoLetivoId ?? anoAtivo?.id ?? ''}
-              onChange={(e: any) => e.target.form.submit()}
-              style={{
-                background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '6px',
-                padding: '6px 10px', fontSize: '13px', color: 'var(--text-primary)', outline: 'none',
-              }}
-            >
-              <option value="">Todos os anos</option>
-              {anos.map((a: any) => (
-                <option key={a.id} value={a.id}>{a.ano}{a.ativo ? ' (ativo)' : ''}</option>
-              ))}
-            </select>
-            <noscript><button type="submit" style={{ padding: '6px 12px', borderRadius: '6px', fontSize: '13px' }}>Filtrar</button></noscript>
-          </form>
+          <FiltrosFinanceiro
+            anos={anos}
+            status={status ?? 'todos'}
+            anoLetivoId={anoLetivoId ?? anoAtivo?.id ?? ''}
+          />
 
           <Card padding="none">
             {mensalidades.length === 0 ? (

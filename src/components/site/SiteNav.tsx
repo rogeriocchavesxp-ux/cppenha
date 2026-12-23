@@ -19,7 +19,7 @@ export function SiteNav() {
               {item.label}
             </Link>
           ))}
-          <Link href="/login" style={{ marginLeft: '8px', padding: '7px 18px', borderRadius: '6px', fontSize: '13px', fontWeight: 600, color: '#0D2A4D', background: '#fff', textDecoration: 'none' }}>
+          <Link href="/" style={{ marginLeft: '8px', padding: '7px 18px', borderRadius: '6px', fontSize: '13px', fontWeight: 600, color: '#0D2A4D', background: '#fff', textDecoration: 'none' }}>
             Portal
           </Link>
         </nav>

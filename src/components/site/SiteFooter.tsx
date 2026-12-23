@@ -24,7 +24,7 @@ export function SiteFooter() {
             {[
               { label: 'Metodologia Clássica', href: '/metodologia' },
               { label: 'Pré-matrícula',         href: '/matricula' },
-              { label: 'Portal do Responsável', href: '/login' },
+              { label: 'Portal do Responsável', href: '/' },
             ].map(l => (
               <p key={l.href} style={{ margin: '0 0 8px' }}>
                 <Link href={l.href} style={{ color: 'rgba(255,255,255,0.6)', textDecoration: 'none', fontSize: '13px' }}>{l.label}</Link>

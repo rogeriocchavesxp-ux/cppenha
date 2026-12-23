@@ -17,7 +17,7 @@ const NIVEL_LABEL: Record<string, string> = {
 
 export default async function TurmasPage() {
   const perfil = await getPerfil()
-  if (!perfil) redirect('/login')
+  if (!perfil) redirect('/')
 
   const turmas = await listarTurmas()
 

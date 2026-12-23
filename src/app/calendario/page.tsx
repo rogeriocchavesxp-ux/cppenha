@@ -47,7 +47,7 @@ export default async function CalendarioPage({
   searchParams: Promise<{ mes?: string; ano?: string }>
 }) {
   const perfil = await getPerfil()
-  if (!perfil) redirect('/login')
+  if (!perfil) redirect('/')
 
   const params = await searchParams
   const hoje = new Date()

@@ -108,3 +108,8 @@ export type NavItem = {
   icon?: string
   roles: Papel[]
 }
+
+export type ColaboradorListado = Perfil & {
+  email: string | null
+  convitePendente: boolean
+}

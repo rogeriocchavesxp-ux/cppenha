@@ -77,3 +77,26 @@ export async function salvarPresenca(data: {
   if (error) throw new Error(error.message)
   revalidatePath('/professor/chamada')
 }
+
+export async function salvarChamada(
+  disciplinaId: string,
+  data: string,
+  presencas: { matricula_id: string; presente: boolean }[],
+) {
+  if (presencas.length === 0) return
+  const sb = await createSupabaseServer()
+  const session = await getSession()
+
+  const { error } = await sb.from('frequencias').upsert(
+    presencas.map(p => ({
+      matricula_id:  p.matricula_id,
+      disciplina_id: disciplinaId,
+      data,
+      presente:      p.presente,
+      lancado_por:   session?.user?.id ?? null,
+    })),
+    { onConflict: 'matricula_id,disciplina_id,data' },
+  )
+  if (error) throw new Error(error.message)
+  revalidatePath('/professor/chamada')
+}

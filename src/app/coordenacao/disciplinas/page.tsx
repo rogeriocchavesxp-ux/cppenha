@@ -6,7 +6,7 @@ import { DisciplinasCRUD } from '@/components/coordenacao/DisciplinasCRUD'
 
 export default async function DisciplinasPage() {
   const perfil = await getPerfil()
-  if (!perfil) redirect('/login')
+  if (!perfil) redirect('/')
 
   const disciplinas = await listarDisciplinas().catch(() => [])
 

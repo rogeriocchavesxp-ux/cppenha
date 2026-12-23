@@ -12,7 +12,7 @@ function fmt(v: number) {
 
 export default async function AdminPage() {
   const perfil = await getPerfil()
-  if (!perfil) redirect('/login')
+  if (!perfil) redirect('/')
 
   const sb = await createSupabaseServer()
 

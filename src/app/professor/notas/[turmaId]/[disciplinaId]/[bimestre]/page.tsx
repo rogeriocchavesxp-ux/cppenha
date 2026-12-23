@@ -10,7 +10,7 @@ type Props = { params: Promise<{ turmaId: string; disciplinaId: string; bimestre
 
 export default async function LancamentoNotasPage({ params }: Props) {
   const perfil = await getPerfil()
-  if (!perfil) redirect('/login')
+  if (!perfil) redirect('/')
 
   const { turmaId, disciplinaId, bimestre: bimestreStr } = await params
   const bimestre = parseInt(bimestreStr, 10)

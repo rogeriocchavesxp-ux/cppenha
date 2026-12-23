@@ -6,7 +6,7 @@ import { AlunoForm } from '@/components/secretaria/AlunoForm'
 
 export default async function NovoAlunoPage() {
   const perfil = await getPerfil()
-  if (!perfil) redirect('/login')
+  if (!perfil) redirect('/')
 
   return (
     <AppShell

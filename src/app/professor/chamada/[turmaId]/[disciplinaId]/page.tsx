@@ -14,7 +14,7 @@ type Props = {
 
 export default async function ChamadaDoDiaPage({ params, searchParams }: Props) {
   const perfil = await getPerfil()
-  if (!perfil) redirect('/login')
+  if (!perfil) redirect('/')
 
   const { turmaId, disciplinaId } = await params
   const { data: dataParam } = await searchParams
@@ -62,6 +62,7 @@ export default async function ChamadaDoDiaPage({ params, searchParams }: Props) 
         </Card>
       ) : (
         <ChamadaGrid
+          key={data}
           alunos={alunos}
           disciplinaId={disciplinaId}
           data={data}

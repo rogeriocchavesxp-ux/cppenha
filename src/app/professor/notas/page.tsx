@@ -9,7 +9,7 @@ type Props = { searchParams: Promise<{ turma?: string }> }
 
 export default async function NotasPage({ searchParams }: Props) {
   const perfil = await getPerfil()
-  if (!perfil) redirect('/login')
+  if (!perfil) redirect('/')
 
   const { turma: turmaIdInicial } = await searchParams
   const atribuicoes = await listarAtribuicoesDoprofessor().catch(() => [])

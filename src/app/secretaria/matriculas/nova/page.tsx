@@ -9,7 +9,7 @@ type Props = { searchParams: Promise<{ aluno_id?: string }> }
 
 export default async function NovaMatriculaPage({ searchParams }: Props) {
   const perfil = await getPerfil()
-  if (!perfil) redirect('/login')
+  if (!perfil) redirect('/')
 
   const { aluno_id } = await searchParams
   const [turmas, anos] = await Promise.all([listarTurmas(), listarAnosLetivos()])

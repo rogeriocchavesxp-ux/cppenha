@@ -12,7 +12,7 @@ type Props = { searchParams: Promise<{ q?: string }> }
 
 export default async function AlunosPage({ searchParams }: Props) {
   const perfil = await getPerfil()
-  if (!perfil) redirect('/login')
+  if (!perfil) redirect('/')
 
   const { q } = await searchParams
   const alunos = await listarAlunos(q)

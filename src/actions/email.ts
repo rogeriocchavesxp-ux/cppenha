@@ -57,6 +57,10 @@ export async function enviarComunicadoPorEmail(comunicadoId: string) {
 
   if (error || !c) throw new Error('Comunicado não encontrado.')
 
+  if (c.destino === 'aluno' || (c.destino === 'turma' && !c.turmas?.id)) {
+    throw new Error('Envio bloqueado: comunicado sem destinatário definido.')
+  }
+
   const destinatarios = await emailsDestinatarios(c.destino, c.turmas?.id)
   if (destinatarios.length === 0) throw new Error('Nenhum destinatário encontrado.')
 

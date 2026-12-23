@@ -38,7 +38,7 @@ export async function resumoFinanceiro(anoLetivoId?: string) {
   const hoje = new Date().toISOString().split('T')[0]
   const totalPago     = rows.filter(r => r.status === 'pago').reduce((s, r) => s + (r.valor ?? 0), 0)
   const qtdPendente   = rows.filter(r => ['pendente', 'atrasado'].includes(r.status)).length
-  const qtdAtrasado   = rows.filter(r => r.status === 'pendente' && r.vencimento < hoje).length
+  const qtdAtrasado   = rows.filter(r => r.status === 'atrasado' || (r.status === 'pendente' && r.vencimento < hoje)).length
   const valorPendente = rows.filter(r => ['pendente', 'atrasado'].includes(r.status)).reduce((s, r) => s + (r.valor ?? 0), 0)
 
   return { totalPago, qtdPendente, qtdAtrasado, valorPendente, total: rows.length }

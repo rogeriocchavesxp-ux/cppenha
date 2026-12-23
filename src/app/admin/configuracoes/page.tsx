@@ -8,7 +8,7 @@ import { AtivarAnoBtn } from '@/components/admin/AtivarAnoBtn'
 
 export default async function ConfiguracoesPage() {
   const perfil = await getPerfil()
-  if (!perfil) redirect('/login')
+  if (!perfil) redirect('/')
 
   const anos = await listarAnosLetivos().catch(() => [])
   const anoAtivo = anos.find((a: any) => a.ativo)
@@ -94,18 +94,16 @@ export default async function ConfiguracoesPage() {
           )}
         </Card>
 
-        {/* Acesso ao painel Supabase */}
         <Card>
           <h2 className="text-sm font-semibold mb-3" style={{ color: 'var(--text-primary)' }}>
             Gerenciamento de Usuários
           </h2>
           <p className="text-sm mb-3" style={{ color: 'var(--text-secondary)' }}>
-            Para cadastrar novos colaboradores, acesse o painel do Supabase → Authentication → Users.
-            Após criar o usuário, cadastre o perfil na tabela <code className="text-xs px-1.5 py-0.5 rounded" style={{ background: 'var(--surface-raised)' }}>perfis</code>.
+            Convide colaboradores, reenvie acessos, altere papéis e desative usuários na página Colaboradores.
           </p>
-          <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-            Para recuperar senhas, use Authentication → Users → Send recovery email.
-          </p>
+          <a href="/admin/colaboradores" className="text-xs font-medium" style={{ color: 'var(--navy-700)' }}>
+            Abrir Colaboradores →
+          </a>
         </Card>
 
       </div>

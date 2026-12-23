@@ -15,7 +15,7 @@ const STAFF_ROLES = ['admin', 'secretaria', 'coordenador', 'professor'] as const
 
 export default async function ComunicadosPage() {
   const perfil = await getPerfil()
-  if (!perfil) redirect('/login')
+  if (!perfil) redirect('/')
 
   const comunicados = await listarComunicados(50).catch(() => [])
   const isStaff = STAFF_ROLES.includes(perfil.papel as any)

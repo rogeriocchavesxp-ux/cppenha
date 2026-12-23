@@ -1,7 +1,8 @@
 'use client'
 
-import { useState, useCallback } from 'react'
-import { salvarPresenca } from '@/actions/frequencias'
+import { useState } from 'react'
+import { salvarChamada } from '@/actions/frequencias'
+import { Button } from '@/components/ui/Button'
 
 type AlunoFreq = {
   matricula_id: string
@@ -15,42 +16,39 @@ type Props = {
   data: string
 }
 
-type FreqRow = {
-  presente: boolean
-  status: 'idle' | 'saving' | 'saved' | 'error'
-}
+type Situacao = 'idle' | 'saving' | 'saved' | 'error'
 
 export function ChamadaGrid({ alunos, disciplinaId, data }: Props) {
-  const [rows, setRows] = useState<Record<string, FreqRow>>(() => {
-    const init: Record<string, FreqRow> = {}
-    for (const a of alunos) {
-      init[a.matricula_id] = {
-        presente: a.frequencia?.presente ?? true,
-        status:   'idle',
-      }
-    }
-    return init
-  })
+  const [rows, setRows] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(alunos.map(a => [a.matricula_id, a.frequencia?.presente ?? true])),
+  )
+  const [situacao, setSituacao] = useState<Situacao>('idle')
+  const [alterada, setAlterada] = useState(false)
+  const [registrada, setRegistrada] = useState(() => alunos.every(a => a.frequencia))
 
-  const handleToggle = useCallback(async (matriculaId: string) => {
-    const current = rows[matriculaId]
-    const novoValor = !current.presente
-    setRows(r => ({ ...r, [matriculaId]: { presente: novoValor, status: 'saving' } }))
+  function handleToggle(matriculaId: string) {
+    setRows(r => ({ ...r, [matriculaId]: !r[matriculaId] }))
+    setAlterada(true)
+    setSituacao('idle')
+  }
+
+  async function handleSalvar() {
+    setSituacao('saving')
     try {
-      await salvarPresenca({
-        matricula_id:  matriculaId,
-        disciplina_id: disciplinaId,
+      await salvarChamada(
+        disciplinaId,
         data,
-        presente:      novoValor,
-      })
-      setRows(r => ({ ...r, [matriculaId]: { presente: novoValor, status: 'saved' } }))
-      setTimeout(() => setRows(r => ({ ...r, [matriculaId]: { ...r[matriculaId], status: 'idle' } })), 1500)
+        alunos.map(a => ({ matricula_id: a.matricula_id, presente: rows[a.matricula_id] })),
+      )
+      setAlterada(false)
+      setRegistrada(true)
+      setSituacao('saved')
     } catch {
-      setRows(r => ({ ...r, [matriculaId]: { presente: current.presente, status: 'error' } }))
+      setSituacao('error')
     }
-  }, [rows, disciplinaId, data])
+  }
 
-  const presentes = Object.values(rows).filter(r => r.presente).length
+  const presentes = Object.values(rows).filter(Boolean).length
   const total = alunos.length
 
   return (
@@ -76,9 +74,6 @@ export function ChamadaGrid({ alunos, disciplinaId, data }: Props) {
               <th className="px-4 py-3 text-xs font-semibold text-center" style={{ color: 'var(--text-muted)' }}>
                 Presença
               </th>
-              <th className="px-4 py-3 text-xs font-semibold text-center" style={{ color: 'var(--text-muted)' }}>
-                Status
-              </th>
             </tr>
           </thead>
           <tbody>
@@ -103,35 +98,39 @@ export function ChamadaGrid({ alunos, disciplinaId, data }: Props) {
                   <td className="px-4 py-3 text-center">
                     <button
                       onClick={() => handleToggle(a.matricula_id)}
-                      disabled={row?.status === 'saving'}
+                      disabled={situacao === 'saving'}
                       className="inline-flex items-center justify-center w-9 h-9 rounded-full transition-colors"
                       style={{
-                        background: row?.presente ? 'var(--green-100)' : 'var(--red-100)',
-                        color:      row?.presente ? 'var(--green-700)' : 'var(--red-700)',
-                        border:     `2px solid ${row?.presente ? 'var(--green-400)' : 'var(--red-400)'}`,
+                        background: row ? 'var(--green-100)' : 'var(--red-100)',
+                        color:      row ? 'var(--green-700)' : 'var(--red-700)',
+                        border:     `2px solid ${row ? 'var(--green-400)' : 'var(--red-400)'}`,
                         fontSize:   '16px',
                       }}
-                      title={row?.presente ? 'Presente — clique para marcar ausente' : 'Ausente — clique para marcar presente'}
+                      title={row ? 'Presente — clique para marcar ausente' : 'Ausente — clique para marcar presente'}
                     >
-                      {row?.presente ? '✓' : '✗'}
+                      {row ? '✓' : '✗'}
                     </button>
-                  </td>
-                  <td className="px-4 py-3 text-center">
-                    {row?.status === 'saving' && (
-                      <span className="text-xs" style={{ color: 'var(--text-muted)' }}>Salvando…</span>
-                    )}
-                    {row?.status === 'saved' && (
-                      <span className="text-xs font-medium" style={{ color: 'var(--green-600)' }}>Salvo</span>
-                    )}
-                    {row?.status === 'error' && (
-                      <span className="text-xs font-medium" style={{ color: 'var(--red-600)' }}>Erro</span>
-                    )}
                   </td>
                 </tr>
               )
             })}
           </tbody>
         </table>
+      </div>
+
+      <div className="flex items-center justify-end gap-3 mt-4">
+        <span
+          className="text-xs"
+          role="status"
+          style={{ color: situacao === 'error' ? 'var(--red-600)' : 'var(--text-muted)' }}
+        >
+          {situacao === 'error' ? 'Não foi possível salvar. Tente novamente.'
+            : alterada ? 'Alterações não salvas.'
+            : situacao === 'saved' ? 'Chamada salva.'
+            : registrada ? 'Chamada já registrada.'
+            : 'Chamada ainda não salva.'}
+        </span>
+        <Button onClick={handleSalvar} loading={situacao === 'saving'}>Salvar chamada</Button>
       </div>
     </div>
   )

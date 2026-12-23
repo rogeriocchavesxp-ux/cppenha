@@ -10,7 +10,7 @@ const TURNO_LABEL: Record<string, string> = { manha: 'Manhã', tarde: 'Tarde', i
 
 export default async function ProfessorPage() {
   const perfil = await getPerfil()
-  if (!perfil) redirect('/login')
+  if (!perfil) redirect('/')
 
   const atribuicoes = await listarAtribuicoesDoprofessor().catch(() => [])
 

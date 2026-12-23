@@ -74,8 +74,6 @@ export function NovoComunicadoForm() {
         <select name="destino" required style={selectStyle} defaultValue="todos">
           <option value="todos">Todos</option>
           <option value="colaboradores">Colaboradores</option>
-          <option value="turma">Turma específica</option>
-          <option value="aluno">Aluno específico</option>
         </select>
       </div>
 

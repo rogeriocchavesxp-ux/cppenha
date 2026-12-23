@@ -8,7 +8,7 @@ import { AnoLetivoForm } from '@/components/secretaria/AnoLetivoForm'
 
 export default async function AnosLetivosPage() {
   const perfil = await getPerfil()
-  if (!perfil) redirect('/login')
+  if (!perfil) redirect('/')
 
   const anos = await listarAnosLetivos()
 
