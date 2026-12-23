@@ -144,3 +144,9 @@ main h2 {
   font-weight: 600;
   color: var(--text-primary);
 }
+
+/* Números alinhados à linha de base também nos títulos em serifa */
+h1, h2, .font-title {
+  font-feature-settings: 'lnum' 1, 'tnum' 0;
+  font-variant-numeric: lining-nums;
+}

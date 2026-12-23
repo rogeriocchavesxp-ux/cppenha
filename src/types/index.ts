@@ -115,3 +115,19 @@ export type ColaboradorListado = Perfil & {
 }
 
 export type Resultado<T = object> = ({ ok: true } & T) | { ok: false; erro: string }
+
+export const CATEGORIAS_DESPESA = ['Pessoal', 'Instalações', 'Operacional', 'Parcelamentos', 'Impostos', 'A classificar'] as const
+export type CategoriaDespesa = typeof CATEGORIAS_DESPESA[number]
+export type StatusDespesa = 'previsto' | 'pago' | 'cancelado'
+
+export type Despesa = {
+  id: string
+  descricao: string
+  categoria: CategoriaDespesa
+  valor: number
+  competencia: string
+  data_pagamento: string | null
+  status: StatusDespesa
+  origem: string
+  observacao: string | null
+}

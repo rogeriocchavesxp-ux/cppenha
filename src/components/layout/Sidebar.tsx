@@ -30,6 +30,7 @@ const NAV_ITEMS: (NavItem & { icone: string })[] = [
   { label: 'Calendário',    icone: 'calendario',    href: '/calendario',         roles: ['admin', 'secretaria', 'coordenador', 'professor', 'pai'] },
   // Admin
   { label: 'Financeiro',    icone: 'financeiro',    href: '/admin/financeiro',   roles: ['admin', 'secretaria'] },
+  { label: 'Despesas',      icone: 'despesas',      href: '/secretaria/despesas', roles: ['admin', 'secretaria'] },
   { label: 'Colaboradores', icone: 'colaboradores', href: '/admin/colaboradores',roles: ['admin'] },
   { label: 'Configurações', icone: 'configuracoes', href: '/admin/configuracoes',roles: ['admin'] },
 ]
