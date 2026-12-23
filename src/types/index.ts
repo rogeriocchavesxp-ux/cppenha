@@ -113,3 +113,5 @@ export type ColaboradorListado = Perfil & {
   email: string | null
   convitePendente: boolean
 }
+
+export type Resultado<T = object> = ({ ok: true } & T) | { ok: false; erro: string }

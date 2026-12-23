@@ -31,12 +31,13 @@ export default function DefinirSenhaPage() {
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
     )
-    const { error } = await supabase.auth.updateUser({ password: senha })
+    const { error } = await supabase.auth.updateUser({ password: senha, data: { trocar_senha: false } })
     if (error) {
       setErro('Não foi possível salvar a senha. Peça um novo acesso à secretaria.')
       setLoading(false)
       return
     }
+    await supabase.auth.refreshSession()
     const { data: { user } } = await supabase.auth.getUser()
     const { data: perfil } = user
       ? await supabase.from('perfis').select('papel').eq('id', user.id).single()

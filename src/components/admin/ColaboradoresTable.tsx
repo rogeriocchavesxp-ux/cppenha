@@ -5,13 +5,15 @@ import { useRouter } from 'next/navigation'
 import { Card } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
-import { atualizarColaborador, alternarAtivo, reenviarAcesso } from '@/actions/colaboradores'
+import { atualizarColaborador, alternarAtivo, reenviarAcesso, definirSenhaColaborador } from '@/actions/colaboradores'
+import { CampoSenha, gerarSenha } from '@/components/admin/CampoSenha'
 import { ConvidarColaboradorForm } from '@/components/admin/ConvidarColaboradorForm'
 import type { Papel, ColaboradorListado } from '@/types'
 
 interface Props {
   colaboradores: ColaboradorListado[]
   currentUserId: string
+  erroCarregar?: string | null
 }
 
 const PAPEL_LABEL: Record<Papel, string> = {
@@ -43,16 +45,21 @@ function ColaboradorRow({ c, isSelf }: { c: ColaboradorListado; isSelf: boolean 
   const [papel, setPapel] = useState<Papel>(c.papel)
   const [erro, setErro] = useState<string | null>(null)
   const [aviso, setAviso] = useState<{ erro: boolean; texto: string } | null>(null)
+  const [definindoSenha, setDefinindoSenha] = useState(false)
+  const [novaSenha, setNovaSenha] = useState('')
+  const [erroSenha, setErroSenha] = useState<string | null>(null)
+  const [senhaDefinida, setSenhaDefinida] = useState<string | null>(null)
 
   function salvar() {
     startTransition(async () => {
       try {
-        await atualizarColaborador(c.id, { nome, telefone: telefone || undefined, papel })
+        const res = await atualizarColaborador(c.id, { nome, telefone: telefone || undefined, papel })
+        if (!res.ok) { setErro(res.erro); return }
         setEditando(false)
         setErro(null)
         router.refresh()
-      } catch (e) {
-        setErro(e instanceof Error ? e.message : 'Não foi possível salvar.')
+      } catch {
+        setErro('Não foi possível salvar. Tente novamente.')
       }
     })
   }
@@ -62,11 +69,12 @@ function ColaboradorRow({ c, isSelf }: { c: ColaboradorListado; isSelf: boolean 
     if (!confirm(`Deseja ${acao} o acesso de ${c.nome}?`)) return
     startTransition(async () => {
       try {
-        await alternarAtivo(c.id, !c.ativo)
+        const res = await alternarAtivo(c.id, !c.ativo)
+        if (!res.ok) { setAviso({ erro: true, texto: res.erro }); return }
         setAviso(null)
         router.refresh()
-      } catch (e) {
-        setAviso({ erro: true, texto: e instanceof Error ? e.message : 'Não foi possível alterar o acesso.' })
+      } catch {
+        setAviso({ erro: true, texto: 'Não foi possível alterar o acesso.' })
       }
     })
   }
@@ -76,11 +84,33 @@ function ColaboradorRow({ c, isSelf }: { c: ColaboradorListado; isSelf: boolean 
     startTransition(async () => {
       try {
         const res = await reenviarAcesso(c.id)
-        setAviso({ erro: false, texto: `Link enviado para ${res.email}.` })
-      } catch (e) {
-        setAviso({ erro: true, texto: e instanceof Error ? e.message : 'Não foi possível reenviar.' })
+        setAviso(res.ok ? { erro: false, texto: `Link enviado para ${res.email}.` } : { erro: true, texto: res.erro })
+      } catch {
+        setAviso({ erro: true, texto: 'Não foi possível reenviar.' })
       }
     })
+  }
+
+  function salvarSenha() {
+    startTransition(async () => {
+      try {
+        const res = await definirSenhaColaborador(c.id, novaSenha)
+        if (!res.ok) { setErroSenha(res.erro); return }
+        setSenhaDefinida(novaSenha)
+        setDefinindoSenha(false)
+        setErroSenha(null)
+        router.refresh()
+      } catch {
+        setErroSenha('Não foi possível definir a senha. Tente novamente.')
+      }
+    })
+  }
+
+  function abrirSenha() {
+    setNovaSenha(gerarSenha())
+    setErroSenha(null)
+    setSenhaDefinida(null)
+    setDefinindoSenha(true)
   }
 
   if (editando) {
@@ -115,7 +145,7 @@ function ColaboradorRow({ c, isSelf }: { c: ColaboradorListado; isSelf: boolean 
     )
   }
 
-  return (
+  const linhaPrincipal = (
     <tr style={{ borderBottom: '1px solid var(--border-soft)' }}>
       <td className="px-5 py-3">
         <p className="font-medium text-sm" style={{ color: 'var(--text-primary)' }}>{c.nome}</p>
@@ -142,6 +172,11 @@ function ColaboradorRow({ c, isSelf }: { c: ColaboradorListado; isSelf: boolean 
           >
             Editar
           </button>
+          {c.ativo && (
+            <button onClick={abrirSenha} disabled={isPending} className="text-xs font-medium" style={{ color: 'var(--navy-700)' }}>
+              Definir senha
+            </button>
+          )}
           {c.ativo && c.email && (
             <button onClick={reenviar} disabled={isPending} className="text-xs font-medium" style={{ color: 'var(--navy-700)' }}>
               Reenviar acesso
@@ -161,12 +196,46 @@ function ColaboradorRow({ c, isSelf }: { c: ColaboradorListado; isSelf: boolean 
       </td>
     </tr>
   )
+
+  return (
+    <>
+      {linhaPrincipal}
+      {definindoSenha && (
+        <tr style={{ borderBottom: '1px solid var(--border-soft)', background: 'var(--surface-raised)' }}>
+          <td className="px-5 py-4" colSpan={4}>
+            <p className="text-sm font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>Definir senha para {c.nome}</p>
+            <div className="max-w-md">
+              <CampoSenha valor={novaSenha} onChange={setNovaSenha} label="Nova senha temporária *" />
+            </div>
+            {erroSenha && <p role="alert" className="text-xs mt-2" style={{ color: 'var(--red-600)' }}>{erroSenha}</p>}
+            <div className="flex gap-2 mt-3">
+              <Button size="sm" loading={isPending} onClick={salvarSenha}>Salvar senha</Button>
+              <Button size="sm" variant="secondary" onClick={() => setDefinindoSenha(false)}>Cancelar</Button>
+            </div>
+          </td>
+        </tr>
+      )}
+      {senhaDefinida && (
+        <tr style={{ borderBottom: '1px solid var(--border-soft)', background: 'var(--green-100)' }}>
+          <td className="px-5 py-3 text-xs" colSpan={4} style={{ color: 'var(--green-600)' }}>
+            Senha definida para {c.nome}: <strong className="font-mono">{senhaDefinida}</strong>. Entregue por um canal seguro. Ela será trocada no próximo acesso.
+            <button onClick={() => setSenhaDefinida(null)} className="ml-3 underline cursor-pointer">Fechar</button>
+          </td>
+        </tr>
+      )}
+    </>
+  )
 }
 
-export function ColaboradoresTable({ colaboradores, currentUserId }: Props) {
+export function ColaboradoresTable({ colaboradores, currentUserId, erroCarregar }: Props) {
   return (
     <>
       <ConvidarColaboradorForm />
+      {erroCarregar && (
+        <p role="alert" className="text-sm px-4 py-3 rounded-md mb-5" style={{ background: 'var(--red-100)', color: 'var(--red-600)' }}>
+          Não foi possível carregar a lista de colaboradores: {erroCarregar}
+        </p>
+      )}
       <div className="flex items-center justify-between mb-5">
         <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
           {colaboradores.length} colaborador{colaboradores.length !== 1 ? 'es' : ''} cadastrado{colaboradores.length !== 1 ? 's' : ''}

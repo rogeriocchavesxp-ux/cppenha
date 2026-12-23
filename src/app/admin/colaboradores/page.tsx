@@ -8,7 +8,12 @@ export default async function ColaboradoresPage() {
   const perfil = await getPerfil()
   if (!perfil) redirect('/')
 
-  const colaboradores = await listarColaboradores().catch(() => [])
+  let erroCarregar: string | null = null
+  const colaboradores = await listarColaboradores().catch((e: unknown) => {
+    erroCarregar = e instanceof Error ? e.message : 'erro desconhecido'
+    console.error('[colaboradores] listar', erroCarregar)
+    return []
+  })
 
   return (
     <AppShell
@@ -17,7 +22,7 @@ export default async function ColaboradoresPage() {
       titulo="Colaboradores"
       breadcrumb={[{ label: 'Admin', href: '/admin' }, { label: 'Colaboradores' }]}
     >
-      <ColaboradoresTable colaboradores={colaboradores} currentUserId={perfil.id} />
+      <ColaboradoresTable colaboradores={colaboradores} currentUserId={perfil.id} erroCarregar={erroCarregar} />
     </AppShell>
   )
 }

@@ -35,6 +35,11 @@ export async function proxy(request: NextRequest) {
   const { data: { session } } = await supabase.auth.getSession()
   const path = request.nextUrl.pathname
 
+  // Senha temporária definida pelo administrador: só libera o sistema depois de trocá-la
+  if (session?.user.user_metadata?.trocar_senha === true && !path.startsWith('/definir-senha') && !path.startsWith('/auth/')) {
+    return redirecionar(new URL('/definir-senha', request.url), middleware.response)
+  }
+
   // Rota pública → deixa passar
   if (PUBLIC_ROUTES.some(r => path === r || path.startsWith(r + '/'))) {
     // Se já logado e for para a página principal, redireciona para o portal
