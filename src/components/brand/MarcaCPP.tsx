@@ -2,7 +2,7 @@ import Image from 'next/image'
 
 type Props = {
   fundo: 'claro' | 'escuro'
-  tamanho: 'barra' | 'login'
+  tamanho: 'barra' | 'login' | 'icone'
 }
 
 const NOME = ['Colégio', 'Presbiteriano', 'da Penha']
@@ -32,7 +32,7 @@ export function MarcaCPP({ fundo, tamanho }: Props) {
   const corNome = fundo === 'escuro' ? '#FFFFFF' : 'var(--navy-900)'
   const corDourado = fundo === 'escuro' ? 'var(--gold-500)' : 'var(--gold-700)'
   const tamNome = grande ? 19 : 12.5
-  const larguraEscudo = grande ? 76 : 34
+  const larguraEscudo = grande ? 76 : tamanho === 'icone' ? 32 : 36
 
   return (
     <div
@@ -49,7 +49,7 @@ export function MarcaCPP({ fundo, tamanho }: Props) {
         priority
         style={{ width: larguraEscudo, height: 'auto', flexShrink: 0 }}
       />
-      <div aria-hidden="true" style={{ fontFamily: 'var(--font-display)', textTransform: 'uppercase' }}>
+      {tamanho !== 'icone' && <div aria-hidden="true" style={{ fontFamily: 'var(--font-display)', textTransform: 'uppercase' }}>
         <div
           style={{
             color: corNome,
@@ -76,7 +76,7 @@ export function MarcaCPP({ fundo, tamanho }: Props) {
             </div>
           </>
         )}
-      </div>
+      </div>}
     </div>
   )
 }

@@ -9,8 +9,8 @@ const paddings = { none: '', sm: 'p-4', md: 'p-5', lg: 'p-6' }
 export function Card({ children, className = '', padding = 'md' }: Props) {
   return (
     <div
-      className={`rounded-lg ${paddings[padding]} ${className}`}
-      style={{ background: 'var(--surface)', border: '1px solid var(--border-soft)' }}
+      className={`rounded-[var(--radius-md)] ${paddings[padding]} ${className}`}
+      style={{ background: 'var(--surface)', border: '1px solid var(--border-soft)', boxShadow: 'var(--shadow-card)' }}
     >
       {children}
     </div>
@@ -30,7 +30,7 @@ export function CardHeader({ children, className = '' }: { children: React.React
 
 export function CardTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+    <h2 className="font-title text-[19px] font-semibold" style={{ color: 'var(--text-primary)' }}>
       {children}
     </h2>
   )

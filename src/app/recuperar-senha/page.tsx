@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
+import { AuthLayout } from '@/components/layout/AuthLayout'
 import { solicitarRecuperacao } from '@/actions/acesso'
 
 export default function RecuperarSenhaPage() {
@@ -20,9 +21,8 @@ export default function RecuperarSenhaPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--background)' }}>
-      <div className="w-full max-w-sm px-6 flex flex-col gap-4">
-        <h1 className="text-lg font-display text-center" style={{ color: 'var(--navy-900)' }}>Recuperar acesso</h1>
+    <AuthLayout titulo="Recuperar acesso" descricao="Informe o e-mail cadastrado para receber o link.">
+      <div className="flex flex-col gap-4">
         {enviado ? (
           <p className="text-sm text-center" style={{ color: 'var(--text-secondary)' }}>
             Se o e-mail estiver cadastrado, enviaremos um link para definir uma nova senha. Verifique também a caixa de spam.
@@ -35,6 +35,6 @@ export default function RecuperarSenhaPage() {
         )}
         <Link href="/" className="text-xs text-center font-medium" style={{ color: 'var(--navy-700)' }}>Voltar ao login</Link>
       </div>
-    </div>
+    </AuthLayout>
   )
 }

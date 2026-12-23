@@ -2,104 +2,73 @@
 
 /* ── CPP Design Tokens ── */
 :root {
-  /* Brand */
-  --navy-900: #0D2A4D;
-  --navy-700: #1A4070;
-  --navy-500: #2E6BAD;
-  --navy-200: #B8D0E8;
-  --navy-100: #D6E5F3;
-  --navy-50:  #EBF2FA;
+  /* Azul institucional */
+  --navy-900: #071B35;
+  --navy-800: #0B2342;
+  --navy-700: #102D50;
+  --navy-500: #2F5F94;
+  --navy-200: #D8DCE3;
+  --navy-100: #E8EBF0;
+  --navy-50:  #F1F3F7;
 
-  /* Ouro — extraído do logo */
-  --gold-700: #8B6914;
+  /* Dourado */
+  --gold-700: #8A6417;
   --gold-600: #A87E20;
-  --gold-500: #C9A84A;
-  --gold-300: #E2CC88;
-  --gold-100: #F7EFD0;
-  --gold-50:  #FBF7E8;
+  --gold-500: #C99A38;
+  --gold-300: #E7BD64;
+  --gold-100: #F6EBCF;
+  --gold-50:  #FBF6E8;
 
   /* Neutros quentes */
-  --gray-900: #111827;
-  --gray-700: #374151;
-  --gray-500: #6B7280;
-  --gray-300: #D1D5DB;
-  --gray-100: #F3F4F6;
-  --gray-50:  #F9FAFB;
+  --ivory:    #F5F1E8;
+  --gray-900: #17243A;
+  --gray-700: #3B475C;
+  --gray-500: #687386;
+  --gray-300: #D9D4C8;
+  --gray-100: #F1EFE9;
+  --gray-50:  #F7F7F5;
 
   /* Semânticas */
   --green-700: #15803D;
   --green-600: #166534;
   --green-400: #4ADE80;
-  --green-100: #DCFCE7;
-  --amber-600: #92400E;
-  --amber-100: #FEF3C7;
+  --green-100: #E3F4E8;
+  --amber-600: #8A5A12;
+  --amber-100: #FBF0D4;
   --red-700:   #B91C1C;
-  --red-600:   #991B1B;
+  --red-600:   #A62727;
   --red-400:   #F87171;
-  --red-100:   #FEE2E2;
+  --red-100:   #FBE7E5;
 
   /* Superfícies */
-  --background:    var(--gray-50);
-  --surface:       #FFFFFF;
-  --surface-raised: #F8FAFC;
-  --border:        var(--gray-300);
-  --border-soft:   #E5E7EB;
+  --background:     #F7F7F5;
+  --surface:        #FFFFFF;
+  --surface-raised: #FAF8F3;
+  --border:         #D9D4C8;
+  --border-soft:    #E8E4DC;
 
   /* Texto */
-  --text-primary:   var(--navy-900);
-  --text-secondary: var(--gray-500);
-  --text-muted:     #9CA3AF;
+  --text-primary:   #17243A;
+  --text-secondary: #687386;
+  --text-muted:     #6F7888;
 
   /* Acento */
-  --accent:    var(--navy-900);
+  --accent:       var(--navy-900);
   --accent-hover: var(--navy-700);
-  --accent-bg: var(--navy-50);
+  --accent-bg:    var(--navy-50);
 
   /* Sidebar */
   --sidebar-bg:     var(--navy-900);
-  --sidebar-text:   rgba(255,255,255,0.75);
-  --sidebar-active: rgba(255,255,255,0.12);
-  --sidebar-border: rgba(255,255,255,0.08);
-}
+  --sidebar-text:   rgba(255,255,255,0.78);
+  --sidebar-active: rgba(255,255,255,0.08);
+  --sidebar-border: rgba(255,255,255,0.09);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0C1520;
-    --surface:    #111D2B;
-    --border:     #1E3048;
-    --border-soft: #172438;
-
-    --text-primary:   #E8EFF8;
-    --text-secondary: #7AAAC8;
-    --text-muted:     #4A6A88;
-
-    --accent:       #5B8FD4;
-    --accent-hover: #7AAAE0;
-    --accent-bg:    #111D2B;
-
-    --gray-100: #111D2B;
-    --gray-50:  #0C1520;
-    --gray-300: #1E3048;
-    --gray-500: #7AAAC8;
-
-    --green-700: #4ADE80;
-    --green-600: #4ADE80;
-    --green-400: #86EFAC;
-    --green-100: #052E16;
-    --amber-600: #FCD34D;
-    --amber-100: #1C1007;
-    --red-700:   #FCA5A5;
-    --red-600:   #F87171;
-    --red-400:   #FCA5A5;
-    --red-100:   #1C0707;
-
-    --surface-raised: #152030;
-
-    --sidebar-bg:     #091422;
-    --sidebar-text:   rgba(255,255,255,0.65);
-    --sidebar-active: rgba(255,255,255,0.08);
-    --sidebar-border: rgba(255,255,255,0.06);
-  }
+  /* Forma */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-card: 0 1px 2px rgba(7,27,53,0.04);
+  --shadow-pop:  0 12px 32px rgba(7,27,53,0.14);
 }
 
 /* ── Reset & Base ── */
@@ -114,10 +83,9 @@ html {
 body {
   background: var(--background);
   color: var(--text-primary);
-  font-family: var(--font-sans, Georgia, 'Times New Roman', serif);
-  font-size: 15px;
-  line-height: 1.7;
-  letter-spacing: 0.01em;
+  font-family: var(--font-sans), 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 14.5px;
+  line-height: 1.6;
 }
 
 /* ── Tipografia utilitária ── */
@@ -130,7 +98,49 @@ h1, h2, h3, h4 {
   line-height: 1.2;
 }
 
+h1 {
+  font-family: var(--font-title), Georgia, serif;
+}
+
+.font-title {
+  font-family: var(--font-title), Georgia, serif;
+}
+
+/* Foco visível e consistente */
+:focus-visible {
+  outline: 2px solid var(--gold-500);
+  outline-offset: 2px;
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: none;
+}
+
+/* Tabelas */
+table { border-collapse: collapse; }
+thead th {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  background: var(--surface-raised);
+}
+tbody tr { transition: background 120ms; }
+tbody tr:hover { background: var(--surface-raised); }
+
+/* Controles de formulário herdam a fonte da interface */
+input, select, textarea, button { font-family: inherit; }
+select, input[type="search"] { min-height: 40px; }
+
 /* ── Scrollbar ── */
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* Títulos de cartão nas telas internas */
+main h2 {
+  font-family: var(--font-title), Georgia, serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+}

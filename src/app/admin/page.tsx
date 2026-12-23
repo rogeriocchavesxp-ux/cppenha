@@ -40,12 +40,12 @@ export default async function AdminPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         {kpis.map(kpi => (
           <Link key={kpi.label} href={kpi.href}>
-            <Card className="hover:shadow-sm transition-shadow cursor-pointer">
-              <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
+            <Card className="hover:border-[var(--gold-500)] transition-colors cursor-pointer">
+              <p className="text-xs font-semibold uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.08em' }}>
                 {kpi.label}
               </p>
               <p
-                className="text-3xl font-bold mt-1"
+                className="font-title text-[40px] font-bold mt-1 leading-none"
                 style={{ color: kpi.destaque ? 'var(--red-600)' : 'var(--navy-900)', fontVariantNumeric: 'tabular-nums' }}
               >
                 {kpi.valor}
@@ -58,20 +58,20 @@ export default async function AdminPage() {
       {/* Resumo financeiro */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
         <Card>
-          <h2 className="text-sm font-semibold mb-4" style={{ color: 'var(--text-primary)' }}>
+          <h2 className="font-title text-[20px] font-semibold mb-4" style={{ color: 'var(--text-primary)' }}>
             Financeiro — Visão Geral
           </h2>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Recebido</p>
-              <p className="text-xl font-bold mt-0.5" style={{ color: 'var(--green-600)', fontVariantNumeric: 'tabular-nums' }}>
+              <p className="text-2xl font-bold mt-0.5" style={{ color: 'var(--green-600)', fontVariantNumeric: 'tabular-nums' }}>
                 {fmt(financeiro.totalPago)}
               </p>
             </div>
             <div>
               <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Inadimplência</p>
               <p
-                className="text-xl font-bold mt-0.5"
+                className="text-2xl font-bold mt-0.5"
                 style={{ color: financeiro.valorPendente > 0 ? 'var(--red-600)' : 'var(--green-600)', fontVariantNumeric: 'tabular-nums' }}
               >
                 {fmt(financeiro.valorPendente)}
@@ -79,13 +79,13 @@ export default async function AdminPage() {
             </div>
             <div>
               <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Atrasadas</p>
-              <p className="text-xl font-bold mt-0.5" style={{ color: financeiro.qtdAtrasado > 0 ? 'var(--red-600)' : 'var(--text-primary)', fontVariantNumeric: 'tabular-nums' }}>
+              <p className="text-2xl font-bold mt-0.5" style={{ color: financeiro.qtdAtrasado > 0 ? 'var(--red-600)' : 'var(--text-primary)', fontVariantNumeric: 'tabular-nums' }}>
                 {financeiro.qtdAtrasado}
               </p>
             </div>
             <div>
               <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Total lançadas</p>
-              <p className="text-xl font-bold mt-0.5" style={{ color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums' }}>
+              <p className="text-2xl font-bold mt-0.5" style={{ color: 'var(--text-primary)', fontVariantNumeric: 'tabular-nums' }}>
                 {financeiro.total}
               </p>
             </div>
@@ -102,7 +102,7 @@ export default async function AdminPage() {
         </Card>
 
         <Card>
-          <h2 className="text-sm font-semibold mb-4" style={{ color: 'var(--text-primary)' }}>
+          <h2 className="font-title text-[20px] font-semibold mb-4" style={{ color: 'var(--text-primary)' }}>
             Acesso Rápido
           </h2>
           <div className="grid grid-cols-2 gap-2">

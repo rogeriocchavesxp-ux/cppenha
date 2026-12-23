@@ -15,13 +15,8 @@ export const Input = forwardRef<HTMLInputElement, Props>(
         {label && (
           <label
             htmlFor={inputId}
-            className="font-semibold uppercase"
-            style={{
-              color: 'var(--text-primary)',
-              fontFamily: 'var(--font-display)',
-              fontSize: '10px',
-              letterSpacing: '0.1em',
-            }}
+            className="font-semibold"
+            style={{ color: 'var(--text-primary)', fontSize: '12.5px' }}
           >
             {label}
           </label>
@@ -29,19 +24,19 @@ export const Input = forwardRef<HTMLInputElement, Props>(
         <input
           ref={ref}
           id={inputId}
-          className={`w-full rounded-md px-3 py-2 text-sm outline-none transition-shadow ${className}`}
+          className={`w-full rounded-[var(--radius-sm)] px-3 h-10 text-sm outline-none transition-shadow ${className}`}
           style={{
             background: 'var(--surface)',
-            border: `1px solid ${error ? 'var(--red-600)' : 'var(--navy-200)'}`,
+            border: `1px solid ${error ? 'var(--red-600)' : 'var(--border)'}`,
             color: 'var(--text-primary)',
           }}
           onFocus={e => {
-            e.target.style.boxShadow = `0 0 0 2px var(--navy-100)`
-            e.target.style.borderColor = 'var(--navy-500)'
+            e.target.style.boxShadow = `0 0 0 3px rgba(201,154,56,0.22)`
+            e.target.style.borderColor = 'var(--gold-500)'
           }}
           onBlur={e => {
             e.target.style.boxShadow = 'none'
-            e.target.style.borderColor = error ? 'var(--red-600)' : 'var(--navy-200)'
+            e.target.style.borderColor = error ? 'var(--red-600)' : 'var(--border)'
           }}
           {...props}
         />

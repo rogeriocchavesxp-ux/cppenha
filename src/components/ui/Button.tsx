@@ -1,6 +1,6 @@
 import { ButtonHTMLAttributes, forwardRef } from 'react'
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'gold'
 type Size    = 'sm' | 'md' | 'lg'
 
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -10,16 +10,25 @@ type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
 }
 
 const styles: Record<Variant, React.CSSProperties> = {
-  primary:   { background: 'var(--navy-900)', color: '#FFFFFF', border: '1px solid transparent' },
+  primary:   { background: 'var(--navy-900)', color: '#FFFFFF', border: '1px solid var(--navy-900)' },
+  gold:      { background: 'var(--gold-500)', color: 'var(--navy-900)', border: '1px solid var(--gold-500)' },
   secondary: { background: 'var(--surface)', color: 'var(--text-primary)', border: '1px solid var(--border)' },
-  ghost:     { background: 'transparent', color: 'var(--text-secondary)', border: '1px solid transparent' },
+  ghost:     { background: 'transparent', color: 'var(--navy-700)', border: '1px solid transparent' },
   danger:    { background: 'var(--red-100)', color: 'var(--red-600)', border: '1px solid transparent' },
 }
 
+const hover: Record<Variant, string> = {
+  primary:   'hover:bg-[var(--navy-700)]',
+  gold:      'hover:bg-[var(--gold-300)]',
+  secondary: 'hover:bg-[var(--surface-raised)]',
+  ghost:     'hover:bg-[var(--navy-50)]',
+  danger:    'hover:brightness-95',
+}
+
 const sizes: Record<Size, string> = {
-  sm: 'px-3 py-1.5 text-xs',
-  md: 'px-4 py-2 text-sm',
-  lg: 'px-5 py-2.5 text-sm',
+  sm: 'h-8 px-3 text-xs',
+  md: 'h-10 px-4 text-sm',
+  lg: 'h-11 px-5 text-sm',
 }
 
 export const Button = forwardRef<HTMLButtonElement, Props>(
@@ -28,7 +37,7 @@ export const Button = forwardRef<HTMLButtonElement, Props>(
       <button
         ref={ref}
         disabled={disabled || loading}
-        className={`inline-flex items-center justify-center gap-2 rounded-md font-medium transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${sizes[size]} ${className}`}
+        className={`inline-flex items-center justify-center gap-2 rounded-[var(--radius-sm)] font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${hover[variant]} ${sizes[size]} ${className}`}
         style={{ ...styles[variant], ...style }}
         {...props}
       >

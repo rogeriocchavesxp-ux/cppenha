@@ -4,6 +4,7 @@ import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createBrowserClient } from '@supabase/ssr'
 import { Button } from '@/components/ui/Button'
+import { AuthLayout } from '@/components/layout/AuthLayout'
 
 function Confirmar() {
   const router = useRouter()
@@ -51,12 +52,10 @@ function Confirmar() {
 
 export default function ConfirmarPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--background)' }}>
-      <div className="w-full max-w-sm px-6">
+    <AuthLayout titulo="Acesso ao sistema">
         <Suspense fallback={<div className="h-24" />}>
           <Confirmar />
         </Suspense>
-      </div>
-    </div>
+    </AuthLayout>
   )
 }

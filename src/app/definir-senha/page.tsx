@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createBrowserClient } from '@supabase/ssr'
 import { Button } from '@/components/ui/Button'
+import { AuthLayout } from '@/components/layout/AuthLayout'
 import { Input } from '@/components/ui/Input'
 import type { Papel } from '@/types'
 
@@ -45,9 +46,8 @@ export default function DefinirSenhaPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--background)' }}>
-      <form onSubmit={salvar} className="w-full max-w-sm px-6 flex flex-col gap-4">
-        <h1 className="text-lg font-display text-center" style={{ color: 'var(--navy-900)' }}>Defina a sua senha</h1>
+    <AuthLayout titulo="Defina a sua senha" descricao="Escolha uma senha para acessar o sistema.">
+      <form onSubmit={salvar} className="flex flex-col gap-4">
         <Input label="Nova senha *" type="password" value={senha} onChange={e => setSenha(e.target.value)} required autoComplete="new-password" hint={`Mínimo de ${MINIMO} caracteres`} />
         <Input label="Repita a senha *" type="password" value={confirmacao} onChange={e => setConfirmacao(e.target.value)} required autoComplete="new-password" />
         {erro && (
@@ -55,6 +55,6 @@ export default function DefinirSenhaPage() {
         )}
         <Button type="submit" size="lg" loading={loading} className="w-full">Salvar senha e entrar</Button>
       </form>
-    </div>
+    </AuthLayout>
   )
 }

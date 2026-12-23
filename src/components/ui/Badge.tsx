@@ -16,7 +16,7 @@ const styles: Record<Variant, React.CSSProperties> = {
 export function Badge({ variant = 'default', children }: Props) {
   return (
     <span
-      className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold"
+      className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold"
       style={styles[variant]}
     >
       {children}

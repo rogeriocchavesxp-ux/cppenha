@@ -16,8 +16,8 @@ const PAPEIS: { valor: Papel; rotulo: string }[] = [
 ]
 
 const selectStyle: React.CSSProperties = {
-  background: 'var(--surface)', border: '1px solid var(--navy-200)', color: 'var(--text-primary)',
-  borderRadius: '6px', padding: '8px 12px', fontSize: '14px', width: '100%', outline: 'none',
+  background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--text-primary)',
+  borderRadius: '6px', padding: '0 12px', height: '40px', fontSize: '14px', width: '100%', outline: 'none',
 }
 
 export function ConvidarColaboradorForm() {
@@ -52,7 +52,7 @@ export function ConvidarColaboradorForm() {
 
   return (
     <Card className="mb-5">
-      <h2 className="text-sm font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>Convidar colaborador</h2>
+      <h2 className="font-title text-[20px] font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>Convidar colaborador</h2>
       <p className="text-xs mb-4" style={{ color: 'var(--text-muted)' }}>
         A pessoa recebe um e-mail com um link para definir a própria senha.
       </p>
@@ -62,8 +62,8 @@ export function ConvidarColaboradorForm() {
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor="papel"
-            className="font-semibold uppercase"
-            style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-display)', fontSize: '10px', letterSpacing: '0.1em' }}
+            className="font-semibold"
+            style={{ color: 'var(--text-primary)', fontSize: '12.5px' }}
           >
             Papel *
           </label>

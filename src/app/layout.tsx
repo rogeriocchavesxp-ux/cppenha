@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Cinzel, EB_Garamond } from 'next/font/google'
+import { Cinzel, Inter, Cormorant_Garamond } from 'next/font/google'
 import './globals.css'
 
 const cinzel = Cinzel({
@@ -9,11 +9,16 @@ const cinzel = Cinzel({
   display: 'swap',
 })
 
-const ebGaramond = EB_Garamond({
+const inter = Inter({
   subsets: ['latin'],
-  weight: ['400', '500'],
-  style: ['normal', 'italic'],
   variable: '--font-sans',
+  display: 'swap',
+})
+
+const cormorant = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  variable: '--font-title',
   display: 'swap',
 })
 
@@ -24,7 +29,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${cinzel.variable} ${ebGaramond.variable}`}>
+    <html lang="pt-BR" className={`${cinzel.variable} ${inter.variable} ${cormorant.variable}`}>
       <body>
         {children}
       </body>

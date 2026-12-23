@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { MarcaCPP } from '@/components/brand/MarcaCPP'
+import { AuthLayout } from '@/components/layout/AuthLayout'
 import { createBrowserClient } from '@supabase/ssr'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
@@ -99,7 +99,7 @@ function LoginForm() {
         </p>
       )}
 
-      <Button type="submit" size="lg" loading={loading} className="w-full mt-2" style={{ letterSpacing: '0.07em' }}>
+      <Button type="submit" size="lg" loading={loading} className="w-full mt-2">
         Entrar
       </Button>
       <Link href="/recuperar-senha" className="text-xs text-center font-medium" style={{ color: 'var(--navy-700)' }}>
@@ -111,15 +111,10 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--background)' }}>
-      <div className="w-full max-w-sm px-6">
-        <div className="flex flex-col items-center mb-8">
-          <MarcaCPP fundo="claro" tamanho="login" />
-        </div>
-        <Suspense fallback={<div className="h-40" />}>
-          <LoginForm />
-        </Suspense>
-      </div>
-    </div>
+    <AuthLayout titulo="Acesso ao sistema" descricao="Entre com o seu e-mail e a sua senha.">
+      <Suspense fallback={<div className="h-40" />}>
+        <LoginForm />
+      </Suspense>
+    </AuthLayout>
   )
 }
