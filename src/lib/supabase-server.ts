@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
+import { cache } from 'react'
 
 export async function createSupabaseServer() {
   const cookieStore = await cookies()
@@ -30,9 +31,20 @@ export async function getSession() {
   return session
 }
 
-export async function getPerfil() {
+export const getPerfil = cache(async () => {
   const session = await getSession()
   if (!session) return null
+
+  // Perfil já consultado pelo proxy nesta mesma requisição (cabeçalho definido só por ele)
+  try {
+    const bruto = (await headers()).get('x-cpp-perfil')
+    if (bruto) {
+      const p = JSON.parse(decodeURIComponent(bruto))
+      if (p && p.id === session.user.id && typeof p.papel === 'string') return p
+    }
+  } catch {
+    // cabeçalho ausente ou inválido: consulta o banco
+  }
 
   const supabase = await createSupabaseServer()
   const { data } = await supabase
@@ -43,4 +55,4 @@ export async function getPerfil() {
 
   if (!data) return null
   return data
-}
+})

@@ -24,10 +24,23 @@ const PAPEL_HOME: Record<Papel, string> = {
   pai:         '/pais',
 }
 
+const CABECALHO_PERFIL = 'x-cpp-perfil'
+
 function redirecionar(url: URL, origem: NextResponse) {
   const destino = NextResponse.redirect(url)
   origem.cookies.getAll().forEach(c => destino.cookies.set(c))
   return destino
+}
+
+// Repassa às páginas o perfil já consultado aqui (evita repetir a consulta em cada tela).
+// O cabeçalho é sempre descartado se vier do navegador; só o proxy o define.
+function liberar(request: NextRequest, middleware: ReturnType<typeof createSupabaseMiddleware>, perfil?: unknown) {
+  const headers = new Headers(request.headers)
+  headers.delete(CABECALHO_PERFIL)
+  if (perfil) headers.set(CABECALHO_PERFIL, encodeURIComponent(JSON.stringify(perfil)))
+  const resposta = NextResponse.next({ request: { headers } })
+  middleware.response.cookies.getAll().forEach(c => resposta.cookies.set(c))
+  return resposta
 }
 
 export async function proxy(request: NextRequest) {
@@ -56,9 +69,9 @@ export async function proxy(request: NextRequest) {
         return redirecionar(new URL(PAPEL_HOME[papel], request.url), middleware.response)
       }
       // sem perfil → deixa renderizar o login normalmente
-      return middleware.response
+      return liberar(request, middleware)
     }
-    return middleware.response
+    return liberar(request, middleware)
   }
 
   // Sem sessão → redireciona para login
@@ -71,7 +84,7 @@ export async function proxy(request: NextRequest) {
   // Busca o papel do usuário
   const { data: perfil } = await supabase
     .from('perfis')
-    .select('papel, ativo')
+    .select('*')
     .eq('id', session.user.id)
     .single()
 
@@ -91,7 +104,7 @@ export async function proxy(request: NextRequest) {
     return redirecionar(new URL(PAPEL_HOME[papel], request.url), middleware.response)
   }
 
-  return middleware.response
+  return liberar(request, middleware, perfil)
 }
 
 export const config = {

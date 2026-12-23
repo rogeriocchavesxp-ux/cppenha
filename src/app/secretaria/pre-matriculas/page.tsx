@@ -26,12 +26,16 @@ export default async function PreMatriculasPage({ searchParams }: Props) {
   const busca = (sp.q ?? '').slice(0, 80)
 
   let erro: string | null = null
-  const [todos, itens, turmas, anos] = await Promise.all([
+  const [todos, turmas, anos] = await Promise.all([
     listarPreMatriculas({ ano }).catch((e: unknown) => { erro = e instanceof Error ? e.message : 'erro desconhecido'; return [] }),
-    listarPreMatriculas({ ano, status, busca }).catch(() => []),
     listarTurmas().catch(() => []),
     listarAnosLetivos().catch(() => []),
   ])
+  const norm = (t: string | null) => (t ?? '').toLowerCase()
+  const itens = todos.filter(p =>
+    (status === 'todos' || p.status === status) &&
+    (!busca.trim() || norm(p.aluno_nome).includes(busca.trim().toLowerCase()) || norm(p.responsavel_nome).includes(busca.trim().toLowerCase())),
+  )
 
   const conta = (s: string) => todos.filter(p => p.status === s).length
   const kpis = [
