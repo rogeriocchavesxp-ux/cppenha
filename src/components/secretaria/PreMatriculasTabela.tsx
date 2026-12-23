@@ -59,6 +59,8 @@ function FormPre({ inicial, anoPadrao, onFim }: { inicial?: PreMatricula; anoPad
       serie_pretendida: g('serie_pretendida'), ano_pretendido: Number(g('ano_pretendido')),
       responsavel_nome: g('responsavel_nome'), responsavel_parentesco: g('responsavel_parentesco'),
       telefone: g('telefone'), email: g('email'), origem: g('origem'), observacao: g('observacao'),
+      escola_atual: g('escola_atual'), segmento: g('segmento'), periodo: g('periodo'),
+      autoriza_contato: g('autoriza_contato') === '' ? null : g('autoriza_contato') === 'sim',
     }
     startTransition(async () => {
       try {
@@ -89,6 +91,19 @@ function FormPre({ inicial, anoPadrao, onFim }: { inicial?: PreMatricula; anoPad
         <Input label="E-mail" name="email" type="email" defaultValue={inicial?.email ?? ''} autoComplete="off" />
         <Input label="Como conheceu" name="origem" defaultValue={inicial?.origem ?? ''} autoComplete="off" />
         <Input label="Observação" name="observacao" defaultValue={inicial?.observacao ?? ''} autoComplete="off" />
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+        <Input label="Escola atual" name="escola_atual" defaultValue={inicial?.escola_atual ?? ''} autoComplete="off" />
+        <Input label="Segmento" name="segmento" defaultValue={inicial?.segmento ?? ''} autoComplete="off" />
+        <Selecao id="periodo" rotulo="Período" name="periodo" defaultValue={inicial?.periodo ?? ''}>
+          <option value="">—</option>
+          {['Meio período', 'Integral', 'A definir'].map(x => <option key={x} value={x}>{x}</option>)}
+        </Selecao>
+        <Selecao id="autoriza" rotulo="Autoriza contato?" name="autoriza_contato" defaultValue={inicial?.autoriza_contato == null ? '' : inicial.autoriza_contato ? 'sim' : 'nao'}>
+          <option value="">Não informado</option>
+          <option value="sim">Sim</option>
+          <option value="nao">Não</option>
+        </Selecao>
       </div>
       {erro && <p role="alert" className="text-xs px-3 py-2 rounded-md" style={{ background: 'var(--red-100)', color: 'var(--red-600)' }}>{erro}</p>}
       <div className="flex gap-2">
@@ -196,14 +211,16 @@ function Linha({ p, turmas, anos, anoPadrao }: { p: PreMatricula; turmas: Turma[
       <td className="px-5 py-3">
         <p className="font-medium">{p.aluno_nome}</p>
         <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>
-          {[p.serie_pretendida, p.origem && `via ${p.origem}`].filter(Boolean).join(' · ') || '—'}
+          {[p.serie_pretendida, p.segmento, p.periodo, p.origem && `via ${p.origem}`].filter(Boolean).join(' · ') || '—'}
         </p>
+        {p.escola_atual && <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>Escola atual: {p.escola_atual}</p>}
         {p.observacao && <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>{p.observacao}</p>}
         {aviso && <p role="alert" className="text-xs mt-1" style={{ color: 'var(--red-600)' }}>{aviso}</p>}
       </td>
       <td className="px-5 py-3">
         <p>{p.responsavel_nome ?? '—'}{p.responsavel_parentesco ? ` (${p.responsavel_parentesco})` : ''}</p>
         <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>{[p.telefone, p.email].filter(Boolean).join(' · ')}</p>
+        {p.autoriza_contato === false && <p className="text-xs mt-0.5 font-semibold" style={{ color: 'var(--red-600)' }}>Contato não autorizado na ficha</p>}
       </td>
       <td className="px-5 py-3">
         <Badge variant={VARIANTE[p.status]}>{ROTULO[p.status]}</Badge>

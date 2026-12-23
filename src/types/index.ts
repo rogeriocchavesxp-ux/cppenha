@@ -152,4 +152,37 @@ export type PreMatricula = {
   forma_pagamento: string | null
   aluno_id: string | null
   matricula_id: string | null
+  escola_atual: string | null
+  segmento: string | null
+  periodo: string | null
+  autoriza_contato: boolean | null
+}
+
+export type TipoWhatsApp = 'interessado' | 'mensalidade' | 'comunicado'
+
+export type DestinatarioWhatsApp = {
+  chave: string
+  nome: string
+  responsavel: string
+  telefone: string | null
+  resumo: string
+  bloqueio: string | null
+}
+
+export type ConfigWhatsApp = {
+  envioAtivo: boolean
+  fluxoInteressados: string
+  fluxoMensalidade: string
+  fluxoComunicado: string
+  chaveConfigurada: boolean
+}
+
+export type MensagemWhatsApp = {
+  id: string
+  tipo: TipoWhatsApp
+  destinatario: string
+  telefone: string | null
+  status: 'simulado' | 'enviado' | 'erro' | 'bloqueado'
+  detalhe: string | null
+  criado_em: string
 }

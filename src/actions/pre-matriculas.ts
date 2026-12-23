@@ -7,7 +7,7 @@ import type { PreMatricula, Resultado, StatusPreMatricula } from '@/types'
 class ErroUsuario extends Error {}
 
 const DATA_RE = /^\d{4}-\d{2}-\d{2}$/
-const CAMPOS = 'id, aluno_nome, data_nascimento, serie_pretendida, ano_pretendido, responsavel_nome, responsavel_parentesco, telefone, email, origem, observacao, status, valor_pago, pago_em, forma_pagamento, aluno_id, matricula_id'
+const CAMPOS = 'id, aluno_nome, data_nascimento, serie_pretendida, ano_pretendido, responsavel_nome, responsavel_parentesco, telefone, email, origem, observacao, status, valor_pago, pago_em, forma_pagamento, aluno_id, matricula_id, escola_atual, segmento, periodo, autoriza_contato'
 const STATUS_EDITAVEIS: StatusPreMatricula[] = ['interessado', 'contatado', 'aguardando_pagamento', 'desistiu']
 const FORMAS = ['PIX', 'Dinheiro', 'Cartão', 'Boleto', 'Transferência']
 
@@ -58,6 +58,10 @@ type Dados = {
   email?: string | null
   origem?: string | null
   observacao?: string | null
+  escola_atual?: string | null
+  segmento?: string | null
+  periodo?: string | null
+  autoriza_contato?: boolean | null
 }
 
 const vazio = (v?: string | null) => (v?.trim() ? v.trim() : null)
@@ -80,6 +84,10 @@ function validar(d: Dados) {
     email,
     origem: vazio(d.origem),
     observacao: vazio(d.observacao),
+    escola_atual: vazio(d.escola_atual),
+    segmento: vazio(d.segmento),
+    periodo: vazio(d.periodo),
+    autoriza_contato: d.autoriza_contato ?? null,
   }
 }
 

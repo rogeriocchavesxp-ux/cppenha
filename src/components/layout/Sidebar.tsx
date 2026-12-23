@@ -27,6 +27,7 @@ const NAV_ITEMS: (NavItem & { icone: string })[] = [
   { label: 'Frequência',    icone: 'frequencia',    href: '/pais/frequencia',    roles: ['pai'] },
   { label: 'Financeiro',    icone: 'financeiro',    href: '/pais/financeiro',    roles: ['pai'] },
   // Compartilhados
+  { label: 'WhatsApp',      icone: 'whatsapp',      href: '/secretaria/whatsapp', roles: ['admin', 'secretaria'] },
   { label: 'Comunicados',   icone: 'comunicados',   href: '/comunicados',        roles: ['admin', 'secretaria', 'coordenador', 'professor', 'pai'] },
   { label: 'Calendário',    icone: 'calendario',    href: '/calendario',         roles: ['admin', 'secretaria', 'coordenador', 'professor', 'pai'] },
   // Admin

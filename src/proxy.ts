@@ -3,7 +3,7 @@ import { createSupabaseMiddleware } from '@/lib/supabase-middleware'
 import type { Papel } from '@/types'
 
 // Rotas públicas que não precisam de autenticação
-const PUBLIC_ROUTES = ['/', '/auth/callback', '/auth/confirmar', '/recuperar-senha']
+const PUBLIC_ROUTES = ['/', '/auth/callback', '/auth/confirmar', '/recuperar-senha', '/api/webhook/botconversa']
 
 // Prefixo de cada portal e os papéis permitidos
 const PORTAL_ROLES: Record<string, Papel[]> = {
