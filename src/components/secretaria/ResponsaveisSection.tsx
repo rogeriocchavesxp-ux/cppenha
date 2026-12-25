@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/Button'
+import { MenuAcoes } from '@/components/ui/MenuAcoes'
 import { Input } from '@/components/ui/Input'
 import {
   criarResponsavel,
@@ -164,22 +165,11 @@ export function ResponsaveisSection({ alunoId, responsaveis }: Props) {
               )}
             </div>
           </div>
-          <div className="flex gap-2 shrink-0">
-            <button
-              onClick={() => abrirEditar(r)}
-              className="text-xs px-2.5 py-1 rounded-md font-medium transition-colors"
-              style={{ background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}
-            >
-              Editar
-            </button>
-            <button
-              onClick={() => remover(r.id, r.nome)}
-              disabled={isPending}
-              className="text-xs px-2.5 py-1 rounded-md font-medium transition-colors"
-              style={{ background: 'transparent', color: 'var(--red-600)' }}
-            >
-              Remover
-            </button>
+          <div className="shrink-0">
+            <MenuAcoes carregando={isPending} itens={[
+              { rotulo: 'Editar', onClick: () => abrirEditar(r) },
+              { rotulo: 'Remover', onClick: () => remover(r.id, r.nome), perigo: true, separador: true },
+            ]} />
           </div>
         </div>
       ))}

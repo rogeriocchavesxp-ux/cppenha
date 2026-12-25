@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { MenuAcoes } from '@/components/ui/MenuAcoes'
 import { Input } from '@/components/ui/Input'
 import { SeletorTomador } from './SeletorTomador'
 import {
@@ -109,8 +110,10 @@ function LinhaLivro({ l }: { l: Livro }) {
           {l.reservas > 0 && <Badge variant="info">{l.reservas} reserva(s)</Badge>}
           {l.disponiveis > 0 && <Button size="sm" onClick={() => abrir('emprestar')}>Emprestar</Button>}
           {l.disponiveis === 0 && l.total > 0 && <Button size="sm" variant="secondary" onClick={() => abrir('reservar')}>Reservar</Button>}
-          <Button size="sm" variant="secondary" onClick={() => abrir('detalhe')}>Exemplares</Button>
-          <Button size="sm" variant="secondary" onClick={() => abrir('editar')}>Editar</Button>
+          <MenuAcoes itens={[
+            { rotulo: 'Exemplares', onClick: () => abrir('detalhe') },
+            { rotulo: 'Editar livro', onClick: () => abrir('editar') },
+          ]} />
         </div>
       </div>
 

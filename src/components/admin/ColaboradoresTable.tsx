@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Card } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
+import { MenuAcoes } from '@/components/ui/MenuAcoes'
 import { atualizarColaborador, alternarAtivo, reenviarAcesso, definirSenhaColaborador } from '@/actions/colaboradores'
 import { CampoSenha, gerarSenha } from '@/components/admin/CampoSenha'
 import { ConvidarColaboradorForm } from '@/components/admin/ConvidarColaboradorForm'
@@ -164,35 +165,12 @@ function ColaboradorRow({ c, isSelf }: { c: ColaboradorListado; isSelf: boolean 
         </Badge>
       </td>
       <td className="px-5 py-3">
-        <div className="flex gap-4 justify-end">
-          <button
-            onClick={() => setEditando(true)}
-            className="text-xs font-medium"
-            style={{ color: 'var(--navy-700)' }}
-          >
-            Editar
-          </button>
-          {c.ativo && (
-            <button onClick={abrirSenha} disabled={isPending} className="text-xs font-medium" style={{ color: 'var(--navy-700)' }}>
-              Definir senha
-            </button>
-          )}
-          {c.ativo && c.email && (
-            <button onClick={reenviar} disabled={isPending} className="text-xs font-medium" style={{ color: 'var(--navy-700)' }}>
-              Reenviar acesso
-            </button>
-          )}
-          {!isSelf && (
-            <button
-              onClick={toggleAtivo}
-              disabled={isPending}
-              className="text-xs font-medium"
-              style={{ color: c.ativo ? 'var(--red-600)' : 'var(--green-600)' }}
-            >
-              {c.ativo ? 'Desativar' : 'Ativar'}
-            </button>
-          )}
-        </div>
+        <MenuAcoes carregando={isPending} itens={[
+          { rotulo: 'Editar', onClick: () => setEditando(true) },
+          { rotulo: 'Definir senha', onClick: abrirSenha, oculto: !c.ativo },
+          { rotulo: 'Reenviar acesso', onClick: reenviar, oculto: !(c.ativo && c.email) },
+          { rotulo: c.ativo ? 'Desativar' : 'Ativar', onClick: toggleAtivo, perigo: c.ativo, separador: true, oculto: isSelf },
+        ]} />
       </td>
     </tr>
   )

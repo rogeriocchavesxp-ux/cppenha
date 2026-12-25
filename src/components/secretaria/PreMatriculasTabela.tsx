@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
+import { MenuAcoes } from '@/components/ui/MenuAcoes'
 import { Card } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
 import {
@@ -205,7 +206,6 @@ function Linha({ p, turmas, anos, anoPadrao }: { p: PreMatricula; turmas: Turma[
   }
 
   const matriculado = p.status === 'matriculado'
-  const botao = 'text-xs font-medium cursor-pointer disabled:opacity-50'
   return (
     <tr style={{ borderBottom: '1px solid var(--border-soft)' }}>
       <td className="px-5 py-3">
@@ -237,17 +237,12 @@ function Linha({ p, turmas, anos, anoPadrao }: { p: PreMatricula; turmas: Turma[
         )}
       </td>
       <td className="px-5 py-3">
-        <div className="flex gap-3 justify-end whitespace-nowrap">
-          {matriculado ? (
-            p.aluno_id && <Link href={`/secretaria/alunos/${p.aluno_id}`} className={botao} style={{ color: 'var(--navy-700)' }}>Ver aluno</Link>
-          ) : (
-            <>
-              <button onClick={() => setModo('pagar')} disabled={isPending} className={botao} style={{ color: 'var(--green-600)' }}>Registrar pagamento</button>
-              <button onClick={() => setModo('editar')} disabled={isPending} className={botao} style={{ color: 'var(--navy-700)' }}>Editar</button>
-              <button onClick={excluir} disabled={isPending} className={botao} style={{ color: 'var(--red-600)' }}>Excluir</button>
-            </>
-          )}
-        </div>
+        <MenuAcoes carregando={isPending} itens={[
+          { rotulo: 'Ver aluno', href: `/secretaria/alunos/${p.aluno_id}`, oculto: !(matriculado && p.aluno_id) },
+          { rotulo: 'Registrar pagamento', onClick: () => setModo('pagar'), oculto: matriculado },
+          { rotulo: 'Editar', onClick: () => setModo('editar'), oculto: matriculado },
+          { rotulo: 'Excluir', onClick: excluir, perigo: true, separador: true, oculto: matriculado },
+        ]} />
       </td>
     </tr>
   )

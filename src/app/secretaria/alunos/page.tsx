@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { getPerfil } from '@/lib/supabase-server'
 import { AppShell } from '@/components/layout/AppShell'
 import { Card } from '@/components/ui/Card'
+import { MenuAcoes } from '@/components/ui/MenuAcoes'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { listarAlunos } from '@/actions/alunos'
@@ -91,13 +92,7 @@ export default async function AlunosPage({ searchParams }: Props) {
                         </Badge>
                       </td>
                       <td className="px-5 py-3">
-                        <Link
-                          href={`/secretaria/alunos/${a.id}`}
-                          className="text-xs font-medium"
-                          style={{ color: 'var(--navy-700)' }}
-                        >
-                          Ver
-                        </Link>
+                        <MenuAcoes itens={[{ rotulo: 'Ver ficha do aluno', href: `/secretaria/alunos/${a.id}` }]} />
                       </td>
                     </tr>
                   ))}

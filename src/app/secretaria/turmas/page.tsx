@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { getPerfil } from '@/lib/supabase-server'
 import { AppShell } from '@/components/layout/AppShell'
 import { Card } from '@/components/ui/Card'
+import { MenuAcoes } from '@/components/ui/MenuAcoes'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { listarTurmas } from '@/actions/turmas'
@@ -85,13 +86,7 @@ export default async function TurmasPage() {
                       {t.capacidade} alunos
                     </td>
                     <td className="px-5 py-3">
-                      <Link
-                        href={`/secretaria/turmas/${t.id}`}
-                        className="text-xs font-medium"
-                        style={{ color: 'var(--navy-700)' }}
-                      >
-                        Editar
-                      </Link>
+                      <MenuAcoes itens={[{ rotulo: 'Editar turma', href: `/secretaria/turmas/${t.id}` }]} />
                     </td>
                   </tr>
                 ))}

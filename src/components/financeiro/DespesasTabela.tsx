@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
+import { MenuAcoes } from '@/components/ui/MenuAcoes'
 import { Card } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
 import { criarDespesa, atualizarDespesa, marcarComoPaga, excluirDespesa } from '@/actions/despesas'
@@ -131,7 +132,6 @@ function Linha({ d, anoPadrao }: { d: Despesa; anoPadrao: number }) {
     )
   }
 
-  const botao = 'text-xs font-medium cursor-pointer disabled:opacity-50'
   return (
     <tr style={{ borderBottom: '1px solid var(--border-soft)' }}>
       <td className="px-5 py-3">
@@ -149,11 +149,11 @@ function Linha({ d, anoPadrao }: { d: Despesa; anoPadrao: number }) {
         {d.status === 'pago' && <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>{dataBr(d.data_pagamento)}</p>}
       </td>
       <td className="px-5 py-3">
-        <div className="flex gap-3 justify-end whitespace-nowrap">
-          {d.status === 'previsto' && <button onClick={pagar} disabled={isPending} className={botao} style={{ color: 'var(--green-600)' }}>Marcar paga</button>}
-          <button onClick={() => setEditando(true)} disabled={isPending} className={botao} style={{ color: 'var(--navy-700)' }}>Editar</button>
-          <button onClick={excluir} disabled={isPending} className={botao} style={{ color: 'var(--red-600)' }}>Excluir</button>
-        </div>
+        <MenuAcoes carregando={isPending} itens={[
+          { rotulo: 'Marcar como paga', onClick: pagar, oculto: d.status !== 'previsto' },
+          { rotulo: 'Editar', onClick: () => setEditando(true) },
+          { rotulo: 'Excluir', onClick: excluir, perigo: true, separador: true },
+        ]} />
       </td>
     </tr>
   )

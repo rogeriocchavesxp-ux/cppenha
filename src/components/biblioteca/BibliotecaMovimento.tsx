@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { MenuAcoes } from '@/components/ui/MenuAcoes'
 import { devolverLivro, renovarEmprestimo, cancelarReserva } from '@/actions/biblioteca'
 import type { EmprestimoLivro, ReservaLivro } from '@/types'
 
@@ -58,9 +59,9 @@ export function TabelaEmprestimos({ itens, historico }: { itens: EmprestimoLivro
                           <button type="button" className="text-xs cursor-pointer" onClick={() => setRenovando(null)}>Cancelar</button>
                         </span>
                       ) : (
-                        <span className="flex gap-2">
+                        <span className="flex gap-2 items-center justify-end">
                           <Button size="sm" loading={pendente} onClick={() => rodar(() => devolverLivro(e.id))}>Devolvido</Button>
-                          <Button size="sm" variant="secondary" onClick={() => { setRenovando(e.id); setPrazo(somarDias(14)); setErro(null) }}>Renovar</Button>
+                          <MenuAcoes itens={[{ rotulo: 'Renovar prazo', onClick: () => { setRenovando(e.id); setPrazo(somarDias(14)); setErro(null) } }]} />
                         </span>
                       ))}
                     </td>
@@ -97,9 +98,9 @@ export function TabelaReservas({ itens }: { itens: ReservaLivro[] }) {
                     <td className="px-5 py-3 whitespace-nowrap">{new Date(r.criado_em).toLocaleDateString('pt-BR')}</td>
                     <td className="px-5 py-3">{r.disponivel_agora ? <Badge variant="success">Exemplar disponível</Badge> : <Badge variant="warning">Aguardando devolução</Badge>}</td>
                     <td className="px-5 py-3">
-                      <Button size="sm" variant="secondary" loading={pendente} onClick={() => iniciar(async () => {
+                      <MenuAcoes carregando={pendente} itens={[{ rotulo: 'Cancelar reserva', perigo: true, onClick: () => iniciar(async () => {
                         try { const x = await cancelarReserva(r.id); if (!x.ok) setErro(x.erro); else { setErro(null); router.refresh() } } catch { setErro('Não foi possível cancelar.') }
-                      })}>Cancelar</Button>
+                      }) }]} />
                     </td>
                   </tr>
                 ))}

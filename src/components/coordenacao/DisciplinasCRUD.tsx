@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
+import { MenuAcoes } from '@/components/ui/MenuAcoes'
 import { Input } from '@/components/ui/Input'
 import { criarDisciplina, atualizarDisciplina, excluirDisciplina } from '@/actions/disciplinas'
 import type { Disciplina } from '@/types'
@@ -167,14 +168,10 @@ export function DisciplinasCRUD({ disciplinas }: Props) {
                     <td className="px-5 py-3" style={{ color: 'var(--text-secondary)' }}>{d.codigo ?? '—'}</td>
                     <td className="px-5 py-3" style={{ color: 'var(--text-secondary)' }}>{d.descricao ?? '—'}</td>
                     <td className="px-5 py-3">
-                      <div className="flex gap-4 justify-end">
-                        <button onClick={() => abrirEditar(d)} className="text-xs font-medium" style={{ color: 'var(--navy-700)' }}>
-                          Editar
-                        </button>
-                        <button onClick={() => excluir(d.id)} className="text-xs font-medium" style={{ color: 'var(--red-600)' }}>
-                          Excluir
-                        </button>
-                      </div>
+                      <MenuAcoes itens={[
+                        { rotulo: 'Editar', onClick: () => abrirEditar(d) },
+                        { rotulo: 'Excluir', onClick: () => excluir(d.id), perigo: true, separador: true },
+                      ]} />
                     </td>
                   </tr>
                 ))}
