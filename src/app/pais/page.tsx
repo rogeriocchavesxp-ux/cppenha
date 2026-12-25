@@ -16,7 +16,7 @@ export default async function PaisPage() {
 
   const [filhos, comunicados] = await Promise.all([
     listarMeusFilhos().catch(() => []),
-    listarComunicados(5).catch(() => []),
+    listarComunicados({ limit: 5 }).catch(() => []),
   ])
 
   return (

@@ -140,8 +140,9 @@ async function montarMensalidades({ sb }: Base): Promise<DestinatarioWhatsApp[]>
 }
 
 async function montarComunicado({ sb }: Base, comunicadoId: string): Promise<DestinatarioWhatsApp[]> {
-  const { data: com } = await sb.from('comunicados').select('id, destino').eq('id', comunicadoId).single()
+  const { data: com } = await sb.from('comunicados').select('id, destino, rascunho').eq('id', comunicadoId).single()
   if (!com) throw new ErroUsuario('Comunicado não encontrado.')
+  if (com.rascunho) throw new ErroUsuario('Publique o rascunho antes de enviar.')
   if (com.destino !== 'todos') throw new ErroUsuario('Por enquanto só comunicados para "Todos" podem ir por WhatsApp.')
   const { data: mats } = await sb.from('matriculas').select('aluno_id').eq('status', 'ativa')
   const alunoIds = [...new Set((mats ?? []).map(m => m.aluno_id))]
@@ -175,7 +176,7 @@ export async function listarDestinatarios(tipo: TipoWhatsApp, param: string): Pr
 
 export async function listarComunicadosParaWhatsApp() {
   const { sb } = await exigirSecretaria()
-  const { data } = await sb.from('comunicados').select('id, titulo, destino, publicado_em').eq('destino', 'todos').order('publicado_em', { ascending: false }).limit(20)
+  const { data } = await sb.from('comunicados').select('id, titulo, destino, publicado_em').eq('destino', 'todos').eq('rascunho', false).order('publicado_em', { ascending: false }).limit(20)
   return data ?? []
 }
 

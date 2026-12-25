@@ -33,35 +33,66 @@ async function executar<T extends object>(fn: () => Promise<T>): Promise<Resulta
   }
 }
 
-export async function listarComunicados(limit = 50) {
+export async function listarComunicados(opcoes: { limit?: number; busca?: string; destino?: string; situacao?: string } = {}) {
   const sb = await createSupabaseServer()
-  const { data, error } = await sb
+  let q = sb
     .from('comunicados')
-    .select('id, titulo, conteudo, destino, serie, turma_id, publicado_em, perfis ( nome ), turmas ( nome )')
+    .select('id, titulo, conteudo, destino, serie, turma_id, rascunho, publicado_em, atualizado_em, perfis ( nome ), turmas ( nome )')
     .order('publicado_em', { ascending: false })
-    .limit(limit)
+    .limit(opcoes.limit ?? 50)
+  const busca = opcoes.busca?.trim().replace(/[%,()]/g, ' ')
+  if (busca) q = q.or(`titulo.ilike.%${busca}%,conteudo.ilike.%${busca}%`)
+  if (opcoes.destino && ['todos', 'serie', 'turma', 'colaboradores'].includes(opcoes.destino)) q = q.eq('destino', opcoes.destino)
+  if (opcoes.situacao === 'rascunho') q = q.eq('rascunho', true)
+  if (opcoes.situacao === 'publicado') q = q.eq('rascunho', false)
+  const { data, error } = await q
   if (error) throw new Error(error.message)
   return data ?? []
 }
 
-export async function criarComunicado(d: { titulo: string; conteudo: string; destino: DestinoComunicado; turma_id?: string; serie?: string }) {
+type DadosComunicado = { titulo: string; conteudo: string; destino: DestinoComunicado; turma_id?: string; serie?: string }
+
+function validar(d: DadosComunicado) {
+  const titulo = d.titulo.replace(/[\u0000-\u001f]/g, ' ').trim()
+  const conteudo = d.conteudo.replace(/\u0000/g, '').trim()
+  if (!titulo || titulo.length > 150) throw new ErroUsuario('Informe um título de até 150 caracteres.')
+  if (!conteudo || conteudo.length > 5000) throw new ErroUsuario('Informe a mensagem (até 5.000 caracteres).')
+  if (!['todos', 'serie', 'turma', 'colaboradores'].includes(d.destino)) throw new ErroUsuario('Destinatários inválidos.')
+  if (d.destino === 'turma' && !d.turma_id) throw new ErroUsuario('Escolha a turma.')
+  const serie = d.destino === 'serie' ? (d.serie ?? '').trim().slice(0, 60) : null
+  if (d.destino === 'serie' && !serie) throw new ErroUsuario('Escolha a série.')
+  return { titulo, conteudo, destino: d.destino, serie, turma_id: d.destino === 'turma' ? d.turma_id! : null }
+}
+
+export async function criarComunicado(d: DadosComunicado, rascunho = false) {
   return executar(async () => {
     const { sb, userId } = await exigirGestor()
-    const titulo = d.titulo.replace(/[\u0000-\u001f]/g, ' ').trim()
-    const conteudo = d.conteudo.replace(/\u0000/g, '').trim()
-    if (!titulo || titulo.length > 150) throw new ErroUsuario('Informe um título de até 150 caracteres.')
-    if (!conteudo || conteudo.length > 5000) throw new ErroUsuario('Informe a mensagem (até 5.000 caracteres).')
-    if (!['todos', 'serie', 'turma', 'colaboradores'].includes(d.destino)) throw new ErroUsuario('Destinatários inválidos.')
-    if (d.destino === 'turma' && !d.turma_id) throw new ErroUsuario('Escolha a turma.')
-    const serie = d.destino === 'serie' ? (d.serie ?? '').trim().slice(0, 60) : null
-    if (d.destino === 'serie' && !serie) throw new ErroUsuario('Escolha a série.')
-
     const { error } = await sb.from('comunicados').insert({
-      titulo, conteudo, destino: d.destino, serie,
-      turma_id: d.destino === 'turma' ? d.turma_id : null,
-      publicado_por: userId, publicado_em: new Date().toISOString(),
+      ...validar(d), rascunho, publicado_por: userId, publicado_em: new Date().toISOString(),
     })
     if (error) throw new Error(error.message)
+    revalidatePath('/comunicados')
+    return {}
+  })
+}
+
+export async function atualizarComunicado(id: string, d: DadosComunicado) {
+  return executar(async () => {
+    const { sb } = await exigirGestor()
+    const { error } = await sb.from('comunicados').update({ ...validar(d), atualizado_em: new Date().toISOString() }).eq('id', id)
+    if (error) throw new Error(error.message)
+    revalidatePath('/comunicados')
+    return {}
+  })
+}
+
+export async function publicarRascunho(id: string) {
+  return executar(async () => {
+    const { sb } = await exigirGestor()
+    const { data, error } = await sb.from('comunicados')
+      .update({ rascunho: false, publicado_em: new Date().toISOString() }).eq('id', id).eq('rascunho', true).select('id')
+    if (error) throw new Error(error.message)
+    if (!data?.length) throw new ErroUsuario('Este comunicado já está publicado.')
     revalidatePath('/comunicados')
     return {}
   })
@@ -122,8 +153,9 @@ async function emailsDasFamilias(sb: Awaited<ReturnType<typeof exigirGestor>>['s
 
 async function destinatarios(sb: Awaited<ReturnType<typeof exigirGestor>>['sb'], comunicadoId: string) {
   const { data: c } = await sb.from('comunicados')
-    .select('id, titulo, conteudo, destino, serie, turma_id, publicado_em, perfis ( nome ), turmas ( nome )').eq('id', comunicadoId).single()
+    .select('id, titulo, conteudo, destino, serie, turma_id, rascunho, publicado_em, perfis ( nome ), turmas ( nome )').eq('id', comunicadoId).single()
   if (!c) throw new ErroUsuario('Comunicado não encontrado.')
+  if (c.rascunho) throw new ErroUsuario('Publique o rascunho antes de enviar por email.')
   if (c.destino === 'aluno') throw new ErroUsuario('Envio por email não está disponível para este tipo de destinatário.')
   const r = c.destino === 'colaboradores' ? await emailsDosColaboradores() : await emailsDasFamilias(sb, c as any)
   const descricao =

@@ -14,11 +14,14 @@ const DESTINO_LABEL: Record<string, string> = {
 
 const GESTORES = ['admin', 'secretaria', 'coordenador'] as const
 
-export default async function ComunicadosPage() {
+type Props = { searchParams: Promise<{ q?: string; destino?: string; situacao?: string }> }
+
+export default async function ComunicadosPage({ searchParams }: Props) {
+  const sp = await searchParams
   const perfil = await getPerfil()
   if (!perfil) redirect('/')
 
-  const comunicados = await listarComunicados(50).catch(() => [])
+  const comunicados = await listarComunicados({ limit: 50, busca: (sp.q ?? '').slice(0, 80), destino: sp.destino, situacao: sp.situacao }).catch(() => [])
   const isStaff = GESTORES.includes(perfil.papel as any)
   const [turmasTodas, anos] = isStaff ? await Promise.all([listarTurmas().catch(() => []), listarAnosLetivos().catch(() => [])]) : [[], []]
   const anoAtivo = (anos as any[]).find(a => a.ativo)
@@ -30,6 +33,24 @@ export default async function ComunicadosPage() {
       <div className={isStaff ? 'grid grid-cols-1 lg:grid-cols-3 gap-6' : ''}>
         {/* Lista */}
         <div className={isStaff ? 'lg:col-span-2' : ''}>
+          {isStaff && (
+            <form method="get" className="flex gap-3 flex-wrap mb-4">
+              <input name="q" defaultValue={sp.q ?? ''} placeholder="Buscar no título ou na mensagem…" aria-label="Buscar" style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 6, padding: '6px 10px', fontSize: 13, minWidth: 220 }} />
+              <select name="destino" defaultValue={sp.destino ?? ''} aria-label="Destinatários" style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 6, padding: '6px 10px', fontSize: 13 }}>
+                <option value="">Todos os destinos</option>
+                <option value="todos">Todas as famílias</option>
+                <option value="serie">Por série</option>
+                <option value="turma">Por turma</option>
+                <option value="colaboradores">Colaboradores</option>
+              </select>
+              <select name="situacao" defaultValue={sp.situacao ?? ''} aria-label="Situação" style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 6, padding: '6px 10px', fontSize: 13 }}>
+                <option value="">Publicados e rascunhos</option>
+                <option value="publicado">Só publicados</option>
+                <option value="rascunho">Só rascunhos</option>
+              </select>
+              <button type="submit" className="text-xs font-semibold px-4 rounded-md cursor-pointer" style={{ background: 'var(--navy-900)', color: '#fff', height: 40 }}>Filtrar</button>
+            </form>
+          )}
           {comunicados.length === 0 ? (
             <Card>
               <p className="text-sm text-center py-8" style={{ color: 'var(--text-muted)' }}>
@@ -46,6 +67,7 @@ export default async function ComunicadosPage() {
                     </h2>
                     <div className="flex gap-2 shrink-0">
                       <Badge variant="default">{DESTINO_LABEL[c.destino] ?? c.destino}</Badge>
+                      {c.rascunho && <Badge variant="warning">Rascunho</Badge>}
                       {c.turmas && <Badge variant="info">{c.turmas.nome}</Badge>}
                       {c.serie && <Badge variant="info">{c.serie}</Badge>}
                     </div>
@@ -59,7 +81,7 @@ export default async function ComunicadosPage() {
                         day: '2-digit', month: 'long', year: 'numeric',
                       })}
                     </p>
-                    {isStaff && <AcoesComunicado id={c.id} titulo={c.titulo} />}
+                    {isStaff && <AcoesComunicado c={{ id: c.id, titulo: c.titulo, conteudo: c.conteudo, destino: c.destino, turma_id: c.turma_id, serie: c.serie, rascunho: c.rascunho }} turmas={turmas.map(t => ({ id: t.id, nome: t.nome }))} series={series} />}
                   </div>
                 </Card>
               ))}

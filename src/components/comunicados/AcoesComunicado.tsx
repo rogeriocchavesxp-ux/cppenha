@@ -4,12 +4,17 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { MenuAcoes } from '@/components/ui/MenuAcoes'
 import { Button } from '@/components/ui/Button'
-import { excluirComunicado, previaEnvioComunicado, enviarLoteComunicado } from '@/actions/comunicados'
+import { NovoComunicadoForm } from './NovoComunicadoForm'
+import { excluirComunicado, previaEnvioComunicado, enviarLoteComunicado, publicarRascunho } from '@/actions/comunicados'
 import type { PreviaEnvio } from '@/types'
 
 type Fase = 'fechado' | 'carregando' | 'confirmar' | 'enviando' | 'fim'
 
-export function AcoesComunicado({ id, titulo }: { id: string; titulo: string }) {
+type Dados = { id: string; titulo: string; conteudo: string; destino: any; turma_id: string | null; serie: string | null; rascunho: boolean }
+
+export function AcoesComunicado({ c, turmas, series }: { c: Dados; turmas: { id: string; nome: string }[]; series: string[] }) {
+  const { id, titulo } = c
+  const [editando, setEditando] = useState(false)
   const router = useRouter()
   const [fase, setFase] = useState<Fase>('fechado')
   const [previa, setPrevia] = useState<PreviaEnvio | null>(null)
@@ -42,6 +47,14 @@ export function AcoesComunicado({ id, titulo }: { id: string; titulo: string }) 
     setFase('fim'); router.refresh()
   }
 
+  async function publicar() {
+    setOcupado(true)
+    try {
+      const r = await publicarRascunho(id)
+      if (!r.ok) alert(r.erro); else router.refresh()
+    } finally { setOcupado(false) }
+  }
+
   async function excluir() {
     if (!window.confirm(`Excluir o comunicado "${titulo}"? Esta ação não pode ser desfeita.`)) return
     setOcupado(true)
@@ -56,9 +69,20 @@ export function AcoesComunicado({ id, titulo }: { id: string; titulo: string }) 
   return (
     <>
       <MenuAcoes carregando={ocupado} itens={[
-        { rotulo: 'Enviar por email…', onClick: abrirEnvio },
+        { rotulo: 'Publicar rascunho', onClick: publicar, oculto: !c.rascunho },
+        { rotulo: 'Enviar por email…', onClick: abrirEnvio, oculto: c.rascunho },
+        { rotulo: 'Editar', onClick: () => setEditando(true) },
         { rotulo: 'Excluir', onClick: excluir, perigo: true, separador: true },
       ]} />
+      {editando && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto" style={{ background: 'rgba(7,27,53,0.55)' }} role="dialog" aria-modal="true" aria-label="Editar comunicado">
+          <div className="w-full max-w-lg p-6 my-8" style={{ background: 'var(--surface)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-pop)' }}>
+            <h2 className="mb-1">Editar comunicado</h2>
+            {!c.rascunho && <p className="text-xs mb-3" style={{ color: 'var(--text-secondary)' }}>Editar não reenvia emails já enviados.</p>}
+            <NovoComunicadoForm turmas={turmas} series={series} inicial={c} onFim={() => setEditando(false)} />
+          </div>
+        </div>
+      )}
       {fase !== 'fechado' && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(7,27,53,0.55)' }} role="dialog" aria-modal="true" aria-label="Enviar comunicado por email">
           <div className="w-full max-w-md p-6" style={{ background: 'var(--surface)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-pop)' }}>
