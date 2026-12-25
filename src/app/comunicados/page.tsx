@@ -5,20 +5,25 @@ import { Card } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { listarComunicados } from '@/actions/comunicados'
 import { NovoComunicadoForm } from '@/components/comunicados/NovoComunicadoForm'
-import { EnviarEmailBtn } from '@/components/comunicados/EnviarEmailBtn'
+import { AcoesComunicado } from '@/components/comunicados/AcoesComunicado'
+import { listarTurmas, listarAnosLetivos } from '@/actions/turmas'
 
 const DESTINO_LABEL: Record<string, string> = {
-  todos: 'Todos', turma: 'Turma', aluno: 'Aluno', colaboradores: 'Colaboradores',
+  todos: 'Todas as famílias', serie: 'Série', turma: 'Turma', aluno: 'Aluno', colaboradores: 'Colaboradores',
 }
 
-const STAFF_ROLES = ['admin', 'secretaria', 'coordenador', 'professor'] as const
+const GESTORES = ['admin', 'secretaria', 'coordenador'] as const
 
 export default async function ComunicadosPage() {
   const perfil = await getPerfil()
   if (!perfil) redirect('/')
 
   const comunicados = await listarComunicados(50).catch(() => [])
-  const isStaff = STAFF_ROLES.includes(perfil.papel as any)
+  const isStaff = GESTORES.includes(perfil.papel as any)
+  const [turmasTodas, anos] = isStaff ? await Promise.all([listarTurmas().catch(() => []), listarAnosLetivos().catch(() => [])]) : [[], []]
+  const anoAtivo = (anos as any[]).find(a => a.ativo)
+  const turmas = (turmasTodas as any[]).filter(t => !anoAtivo || t.ano_letivo_id === anoAtivo.id)
+  const series = [...new Set(turmas.map(t => t.serie as string))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }))
 
   return (
     <AppShell papel={perfil.papel} nomeUsuario={perfil.nome} titulo="Comunicados">
@@ -42,6 +47,7 @@ export default async function ComunicadosPage() {
                     <div className="flex gap-2 shrink-0">
                       <Badge variant="default">{DESTINO_LABEL[c.destino] ?? c.destino}</Badge>
                       {c.turmas && <Badge variant="info">{c.turmas.nome}</Badge>}
+                      {c.serie && <Badge variant="info">{c.serie}</Badge>}
                     </div>
                   </div>
                   <p className="text-sm leading-relaxed mb-3" style={{ color: 'var(--text-secondary)' }}>
@@ -53,7 +59,7 @@ export default async function ComunicadosPage() {
                         day: '2-digit', month: 'long', year: 'numeric',
                       })}
                     </p>
-                    {isStaff && <EnviarEmailBtn comunicadoId={c.id} />}
+                    {isStaff && <AcoesComunicado id={c.id} titulo={c.titulo} />}
                   </div>
                 </Card>
               ))}
@@ -68,7 +74,7 @@ export default async function ComunicadosPage() {
               <h2 className="text-sm font-semibold mb-4" style={{ color: 'var(--text-primary)' }}>
                 Novo Comunicado
               </h2>
-              <NovoComunicadoForm />
+              <NovoComunicadoForm turmas={turmas.map(t => ({ id: t.id, nome: t.nome }))} series={series} />
             </Card>
           </div>
         )}

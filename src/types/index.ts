@@ -232,3 +232,12 @@ export type ReservaLivro = {
 }
 
 export type Tomador = { tipo: 'aluno' | 'colaborador'; id: string; nome: string; detalhe: string }
+
+export type DestinoComunicado = 'todos' | 'serie' | 'turma' | 'colaboradores' | 'aluno'
+
+export type PreviaEnvio = {
+  total: number
+  semEmail: number
+  descricao: string
+  jaEnviado: { vezes: number; ultimo: string | null; enviados: number }
+}
