@@ -24,8 +24,10 @@ export function AcoesMensalidade({ mensalidadeId, valor, status }: Props) {
   async function avisar() {
     if (!confirm('Enviar aviso de inadimplência por email para o responsável financeiro?')) return
     setCarregando(true)
-    try { await enviarAvisoInadimplencia(mensalidadeId); alert('Aviso enviado.') }
-    catch (e) { alert(e instanceof Error ? e.message : 'Não foi possível enviar o aviso.') }
+    try {
+      const r = await enviarAvisoInadimplencia(mensalidadeId)
+      alert(r.ok ? `Aviso enviado para ${r.enviados} email(s).` : r.erro)
+    } catch { alert('Não foi possível enviar o aviso.') }
     finally { setCarregando(false) }
   }
 

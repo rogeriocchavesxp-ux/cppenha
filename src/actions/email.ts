@@ -2,9 +2,34 @@
 
 import { sendEmail, emailLayout } from '@/lib/mailer'
 import { createSupabaseServer } from '@/lib/supabase-server'
+import { escaparHtml } from '@/lib/html'
+import type { Resultado } from '@/types'
 
-export async function enviarAvisoInadimplencia(mensalidadeId: string) {
+class ErroUsuario extends Error {}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+async function exigirFinanceiro() {
   const sb = await createSupabaseServer()
+  const { data: { user }, error } = await sb.auth.getUser()
+  if (error || !user) throw new ErroUsuario('Sessão expirada. Entre novamente.')
+  const { data: perfil } = await sb.from('perfis').select('papel, ativo').eq('id', user.id).single()
+  if (!perfil?.ativo || !['admin', 'secretaria'].includes(perfil.papel)) throw new ErroUsuario('Sem permissão para enviar avisos de cobrança.')
+  return sb
+}
+
+export async function enviarAvisoInadimplencia(mensalidadeId: string): Promise<Resultado<{ enviados: number }>> {
+  try {
+    return { ok: true, ...(await enviarAviso(mensalidadeId)) }
+  } catch (e) {
+    if (e instanceof ErroUsuario) return { ok: false, erro: e.message }
+    console.error('[aviso inadimplência]', e instanceof Error ? e.message : e)
+    return { ok: false, erro: 'Falha no servidor ao enviar o aviso.' }
+  }
+}
+
+async function enviarAviso(mensalidadeId: string) {
+  const sb = await exigirFinanceiro()
 
   const { data: m, error } = await sb
     .from('mensalidades')
@@ -12,28 +37,24 @@ export async function enviarAvisoInadimplencia(mensalidadeId: string) {
     .eq('id', mensalidadeId)
     .single()
 
-  if (error || !m) throw new Error('Mensalidade não encontrada.')
-  if (m.status === 'pago') throw new Error('Esta mensalidade já está paga.')
+  if (error || !m) throw new ErroUsuario('Mensalidade não encontrada.')
+  if (m.status === 'pago') throw new ErroUsuario('Esta mensalidade já está paga.')
 
-  // busca responsável financeiro do aluno
+  // emails do(s) responsável(is) financeiro(s), direto do cadastro
   const { data: resps } = await sb
     .from('responsaveis')
-    .select('perfil_id')
+    .select('email')
     .eq('aluno_id', (m as any).alunos?.id)
     .eq('financeiro', true)
 
-  if (!resps || resps.length === 0) throw new Error('Responsável financeiro não cadastrado.')
-
-  const { data: users } = await sb.auth.admin.listUsers()
-  const ids = new Set(resps.map(r => r.perfil_id))
-  const emails = (users?.users ?? []).filter(u => ids.has(u.id)).map(u => u.email).filter(Boolean) as string[]
-
-  if (emails.length === 0) throw new Error('Email do responsável não encontrado.')
+  if (!resps || resps.length === 0) throw new ErroUsuario('Responsável financeiro não cadastrado.')
+  const emails = [...new Set(resps.map(r => (r.email ?? '').trim()).filter(e => e && EMAIL_RE.test(e)))]
+  if (emails.length === 0) throw new ErroUsuario('O responsável financeiro não tem email cadastrado.')
 
   const MES_LABEL = ['', 'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
     'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
 
-  const aluno     = (m as any).alunos?.nome_completo ?? 'seu filho(a)'
+  const aluno     = escaparHtml((m as any).alunos?.nome_completo ?? 'seu filho(a)')
   const mes       = MES_LABEL[m.mes] ?? String(m.mes)
   const ano       = (m as any).anos_letivos?.ano ?? ''
   const valor     = m.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
@@ -71,7 +92,7 @@ export async function enviarAvisoInadimplencia(mensalidadeId: string) {
     ${appUrl ? `<a href="${appUrl}/pais/financeiro" style="display:inline-block;background:#0D2A4D;color:#FFFFFF;padding:12px 24px;border-radius:6px;font-size:14px;font-weight:600;text-decoration:none;">Acessar Portal do Responsável</a>` : ''}
   `
 
-  await Promise.all(
+  const envios = await Promise.allSettled(
     emails.map(email =>
       sendEmail({
         to:      email,
@@ -81,5 +102,7 @@ export async function enviarAvisoInadimplencia(mensalidadeId: string) {
     )
   )
 
-  return { enviados: emails.length }
+  const enviados = envios.filter(e => e.status === 'fulfilled').length
+  if (enviados === 0) throw new ErroUsuario('Não foi possível enviar o email. Tente novamente mais tarde.')
+  return { enviados }
 }
