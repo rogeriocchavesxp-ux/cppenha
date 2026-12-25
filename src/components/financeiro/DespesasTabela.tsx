@@ -1,15 +1,17 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { MenuAcoes } from '@/components/ui/MenuAcoes'
 import { Card } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
-import { criarDespesa, atualizarDespesa, marcarComoPaga, excluirDespesa } from '@/actions/despesas'
+import { criarDespesa, atualizarDespesa, marcarComoPaga, excluirDespesa, anexarComprovante, removerComprovante, linkComprovante } from '@/actions/despesas'
 import { CATEGORIAS_DESPESA } from '@/types'
 import type { Despesa, CategoriaDespesa, StatusDespesa } from '@/types'
+
+export type OpcaoLista = { id: string; nome: string; ativo: boolean }
 
 const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 const mesAno = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).replace('.', '')
@@ -24,9 +26,10 @@ const campo: React.CSSProperties = {
 const VARIANTE: Record<StatusDespesa, 'success' | 'warning' | 'default'> = { pago: 'success', previsto: 'warning', cancelado: 'default' }
 const ROTULO: Record<StatusDespesa, string> = { pago: 'Paga', previsto: 'Prevista', cancelado: 'Cancelada' }
 
-type FormProps = { inicial?: Despesa; anoPadrao: number; onFim: () => void }
+type Listas = { favorecidos: OpcaoLista[]; parcelamentos: OpcaoLista[] }
+type FormProps = { inicial?: Despesa; anoPadrao: number; onFim: () => void; listas: Listas }
 
-function FormDespesa({ inicial, anoPadrao, onFim }: FormProps) {
+function FormDespesa({ inicial, anoPadrao, onFim, listas }: FormProps) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [erro, setErro] = useState<string | null>(null)
@@ -43,6 +46,8 @@ function FormDespesa({ inicial, anoPadrao, onFim }: FormProps) {
       status,
       data_pagamento: status === 'pago' ? String(fd.get('data_pagamento') ?? '') : null,
       observacao: String(fd.get('observacao') ?? ''),
+      favorecido_id: String(fd.get('favorecido_id') ?? '') || null,
+      parcelamento_id: String(fd.get('parcelamento_id') ?? '') || null,
     }
     startTransition(async () => {
       try {
@@ -88,6 +93,22 @@ function FormDespesa({ inicial, anoPadrao, onFim }: FormProps) {
           <Input label="Observação" name="observacao" defaultValue={inicial?.observacao ?? ''} autoComplete="off" />
         </div>
       </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="favorecido_id" className="font-semibold" style={{ fontSize: '12.5px' }}>Favorecido</label>
+          <select id="favorecido_id" name="favorecido_id" defaultValue={inicial?.favorecido_id ?? ''} style={campo}>
+            <option value="">— sem favorecido —</option>
+            {listas.favorecidos.filter(f => f.ativo || f.id === inicial?.favorecido_id).map(f => <option key={f.id} value={f.id}>{f.nome}</option>)}
+          </select>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="parcelamento_id" className="font-semibold" style={{ fontSize: '12.5px' }}>Parcelamento</label>
+          <select id="parcelamento_id" name="parcelamento_id" defaultValue={inicial?.parcelamento_id ?? ''} style={campo}>
+            <option value="">— não é parcela —</option>
+            {listas.parcelamentos.filter(f => f.ativo || f.id === inicial?.parcelamento_id).map(f => <option key={f.id} value={f.id}>{f.nome}</option>)}
+          </select>
+        </div>
+      </div>
       {erro && <p role="alert" className="text-xs px-3 py-2 rounded-md" style={{ background: 'var(--red-100)', color: 'var(--red-600)' }}>{erro}</p>}
       <div className="flex gap-2">
         <Button type="submit" size="sm" loading={isPending}>{inicial ? 'Salvar alterações' : 'Lançar despesa'}</Button>
@@ -97,7 +118,10 @@ function FormDespesa({ inicial, anoPadrao, onFim }: FormProps) {
   )
 }
 
-function Linha({ d, anoPadrao }: { d: Despesa; anoPadrao: number }) {
+function Linha({ d, anoPadrao, listas }: { d: Despesa; anoPadrao: number; listas: Listas }) {
+  const arquivo = useRef<HTMLInputElement>(null)
+  const nomeFav = listas.favorecidos.find(f => f.id === d.favorecido_id)?.nome
+  const nomeParc = listas.parcelamentos.find(f => f.id === d.parcelamento_id)?.nome
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
   const [editando, setEditando] = useState(false)
@@ -108,6 +132,37 @@ function Linha({ d, anoPadrao }: { d: Despesa; anoPadrao: number }) {
     if (!data) return
     startTransition(async () => {
       const res = await marcarComoPaga(d.id, data.trim())
+      if (!res.ok) setAviso(res.erro)
+      else { setAviso(null); router.refresh() }
+    })
+  }
+
+  function enviarArquivo(e: React.ChangeEvent<HTMLInputElement>) {
+    const arq = e.target.files?.[0]
+    e.target.value = ''
+    if (!arq) return
+    if (arq.size > 4 * 1024 * 1024) { setAviso('O arquivo passa de 4 MB.'); return }
+    const fd = new FormData()
+    fd.set('arquivo', arq)
+    startTransition(async () => {
+      const res = await anexarComprovante(d.id, fd)
+      if (!res.ok) setAviso(res.erro)
+      else { setAviso(null); router.refresh() }
+    })
+  }
+
+  function verComprovante() {
+    startTransition(async () => {
+      const res = await linkComprovante(d.id)
+      if (!res.ok) setAviso(res.erro)
+      else { setAviso(null); window.open(res.url, '_blank', 'noopener') }
+    })
+  }
+
+  function tirarComprovante() {
+    if (!confirm('Remover o comprovante desta despesa?')) return
+    startTransition(async () => {
+      const res = await removerComprovante(d.id)
       if (!res.ok) setAviso(res.erro)
       else { setAviso(null); router.refresh() }
     })
@@ -126,7 +181,7 @@ function Linha({ d, anoPadrao }: { d: Despesa; anoPadrao: number }) {
     return (
       <tr style={{ borderBottom: '1px solid var(--border-soft)', background: 'var(--surface-raised)' }}>
         <td className="px-5 py-4" colSpan={6}>
-          <FormDespesa inicial={d} anoPadrao={anoPadrao} onFim={() => setEditando(false)} />
+          <FormDespesa inicial={d} anoPadrao={anoPadrao} onFim={() => setEditando(false)} listas={listas} />
         </td>
       </tr>
     )
@@ -136,6 +191,7 @@ function Linha({ d, anoPadrao }: { d: Despesa; anoPadrao: number }) {
     <tr style={{ borderBottom: '1px solid var(--border-soft)' }}>
       <td className="px-5 py-3">
         <p className="font-medium" style={{ color: 'var(--text-primary)' }}>{d.descricao}</p>
+        {(nomeFav || nomeParc) && <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>{[nomeFav, nomeParc && `parcelamento: ${nomeParc}`].filter(Boolean).join(' · ')}</p>}
         {d.observacao && <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>{d.observacao}</p>}
         {aviso && <p role="alert" className="text-xs mt-1" style={{ color: 'var(--red-600)' }}>{aviso}</p>}
       </td>
@@ -146,12 +202,17 @@ function Linha({ d, anoPadrao }: { d: Despesa; anoPadrao: number }) {
       </td>
       <td className="px-5 py-3">
         <Badge variant={VARIANTE[d.status]}>{ROTULO[d.status]}</Badge>
+        {d.comprovante_path && <p className="text-xs mt-1" style={{ color: 'var(--green-600)' }}>com comprovante</p>}
         {d.status === 'pago' && <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>{dataBr(d.data_pagamento)}</p>}
       </td>
       <td className="px-5 py-3">
+        <input ref={arquivo} type="file" accept="application/pdf,image/jpeg,image/png" className="hidden" onChange={enviarArquivo} aria-label="Anexar comprovante" />
         <MenuAcoes carregando={isPending} itens={[
           { rotulo: 'Marcar como paga', onClick: pagar, oculto: d.status !== 'previsto' },
           { rotulo: 'Editar', onClick: () => setEditando(true) },
+          { rotulo: 'Ver comprovante', onClick: verComprovante, oculto: !d.comprovante_path },
+          { rotulo: d.comprovante_path ? 'Trocar comprovante' : 'Anexar comprovante', onClick: () => arquivo.current?.click() },
+          { rotulo: 'Remover comprovante', onClick: tirarComprovante, oculto: !d.comprovante_path },
           { rotulo: 'Excluir', onClick: excluir, perigo: true, separador: true },
         ]} />
       </td>
@@ -159,7 +220,7 @@ function Linha({ d, anoPadrao }: { d: Despesa; anoPadrao: number }) {
   )
 }
 
-export function DespesasTabela({ despesas, anoPadrao }: { despesas: Despesa[]; anoPadrao: number }) {
+export function DespesasTabela({ despesas, anoPadrao, listas }: { despesas: Despesa[]; anoPadrao: number; listas: Listas }) {
   const [novo, setNovo] = useState(false)
 
   return (
@@ -170,7 +231,7 @@ export function DespesasTabela({ despesas, anoPadrao }: { despesas: Despesa[]; a
       {novo && (
         <Card className="mb-5">
           <h2 className="mb-3">Nova despesa</h2>
-          <FormDespesa anoPadrao={anoPadrao} onFim={() => setNovo(false)} />
+          <FormDespesa anoPadrao={anoPadrao} onFim={() => setNovo(false)} listas={listas} />
         </Card>
       )}
 
@@ -190,7 +251,7 @@ export function DespesasTabela({ despesas, anoPadrao }: { despesas: Despesa[]; a
                 </tr>
               </thead>
               <tbody>
-                {despesas.map(d => <Linha key={d.id} d={d} anoPadrao={anoPadrao} />)}
+                {despesas.map(d => <Linha key={d.id} d={d} anoPadrao={anoPadrao} listas={listas} />)}
               </tbody>
             </table>
           </div>

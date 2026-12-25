@@ -3,6 +3,8 @@ import Link from 'next/link'
 const ABAS = [
   { chave: 'receitas', rotulo: 'Receitas', href: '/admin/financeiro' },
   { chave: 'despesas', rotulo: 'Despesas', href: '/admin/financeiro/despesas' },
+  { chave: 'parcelamentos', rotulo: 'Parcelamentos', href: '/admin/financeiro/parcelamentos' },
+  { chave: 'favorecidos', rotulo: 'Favorecidos', href: '/admin/financeiro/favorecidos' },
 ] as const
 
 export function AbasFinanceiro({ ativa }: { ativa: typeof ABAS[number]['chave'] }) {

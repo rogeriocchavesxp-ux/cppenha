@@ -3,6 +3,8 @@ import { getPerfil } from '@/lib/supabase-server'
 import { AppShell } from '@/components/layout/AppShell'
 import { Card } from '@/components/ui/Card'
 import { listarDespesas } from '@/actions/despesas'
+import { listarFavorecidos } from '@/actions/favorecidos'
+import { listarParcelamentos } from '@/actions/parcelamentos'
 import { FiltrosDespesas } from '@/components/financeiro/FiltrosDespesas'
 import { AbasFinanceiro } from '@/components/financeiro/AbasFinanceiro'
 import { ExportarDespesasCsv } from '@/components/financeiro/ExportarDespesasCsv'
@@ -32,6 +34,12 @@ export default async function DespesasPage({ searchParams }: Props) {
   let erro: string | null = null
   const despesas = await listarDespesas({ ano, mes: mes || undefined, status, categoria, busca })
     .catch((e: unknown) => { erro = e instanceof Error ? e.message : 'erro desconhecido'; return [] })
+
+  const [favs, parcs] = await Promise.all([listarFavorecidos().catch(() => []), listarParcelamentos().catch(() => [])])
+  const listas = {
+    favorecidos: favs.map(f => ({ id: f.id, nome: f.nome, ativo: f.ativo })),
+    parcelamentos: parcs.map(p => ({ id: p.id, nome: p.descricao, ativo: p.ativo })),
+  }
 
   const validas = despesas.filter(d => d.status !== 'cancelado')
   const pago = validas.filter(d => d.status === 'pago').reduce((s, d) => s + d.valor, 0)
@@ -106,7 +114,7 @@ export default async function DespesasPage({ searchParams }: Props) {
         <ExportarDespesasCsv despesas={despesas} nome={`despesas-${ano}`} />
       </div>
 
-      <DespesasTabela despesas={despesas} anoPadrao={ano} />
+      <DespesasTabela despesas={despesas} anoPadrao={ano} listas={listas} />
     </AppShell>
   )
 }

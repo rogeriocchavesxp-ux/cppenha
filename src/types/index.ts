@@ -130,6 +130,31 @@ export type Despesa = {
   status: StatusDespesa
   origem: string
   observacao: string | null
+  favorecido_id: string | null
+  parcelamento_id: string | null
+  comprovante_path: string | null
+}
+
+export type TipoFavorecido = 'fornecedor' | 'colaborador' | 'prestador' | 'orgao' | 'outro'
+
+export type Favorecido = {
+  id: string
+  nome: string
+  tipo: TipoFavorecido
+  documento: string | null
+  observacao: string | null
+  ativo: boolean
+}
+
+export type Parcelamento = {
+  id: string
+  descricao: string
+  favorecido_id: string | null
+  total_parcelas: number
+  valor_parcela: number
+  primeira_competencia: string | null
+  observacao: string | null
+  ativo: boolean
 }
 
 export type StatusPreMatricula = 'interessado' | 'contatado' | 'aguardando_pagamento' | 'matriculado' | 'desistiu'
