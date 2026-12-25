@@ -26,7 +26,7 @@ const hover: Record<Variant, string> = {
 }
 
 const sizes: Record<Size, string> = {
-  sm: 'h-8 px-3 text-xs',
+  sm: 'h-8 px-3 text-xs [@media(pointer:coarse)]:h-10',
   md: 'h-10 px-4 text-sm',
   lg: 'h-11 px-5 text-sm',
 }

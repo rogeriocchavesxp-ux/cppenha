@@ -86,7 +86,7 @@ export function MenuAcoes({ itens, rotulo = 'Ações', carregando }: Props) {
       <button
         ref={botao} type="button" aria-label={rotulo} aria-haspopup="menu" aria-expanded={aberto} aria-controls={aberto ? id : undefined}
         disabled={carregando} onClick={() => (aberto ? fechar() : abrir())}
-        className="flex items-center justify-center rounded-md cursor-pointer disabled:opacity-50 hover:bg-black/5"
+        className="flex items-center justify-center rounded-md cursor-pointer disabled:opacity-50 hover:bg-black/5 [@media(pointer:coarse)]:!w-11 [@media(pointer:coarse)]:!h-11"
         style={{ width: 32, height: 32, color: 'var(--text-secondary)', background: aberto ? 'var(--border-soft)' : 'transparent' }}
       >
         {carregando

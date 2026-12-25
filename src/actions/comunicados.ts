@@ -5,6 +5,7 @@ import { createSupabaseServer } from '@/lib/supabase-server'
 import { createSupabaseAdmin } from '@/lib/supabase-admin'
 import { sendEmail, emailLayout } from '@/lib/mailer'
 import { escaparHtml } from '@/lib/html'
+import { idsAnosVigentes } from '@/lib/ano-letivo'
 import type { DestinoComunicado, PreviaEnvio, Resultado } from '@/types'
 
 class ErroUsuario extends Error {}
@@ -125,10 +126,10 @@ async function emailsDosColaboradores() {
 }
 
 async function emailsDasFamilias(sb: Awaited<ReturnType<typeof exigirGestor>>['sb'], c: { destino: string; turma_id: string | null; serie: string | null }) {
-  const { data: ano } = await sb.from('anos_letivos').select('id').eq('ativo', true).maybeSingle()
-  if (!ano) throw new ErroUsuario('Não há ano letivo ativo para definir as famílias.')
+  const anos = await idsAnosVigentes(sb)
+  if (!anos.length) return { emails: [] as string[], semEmail: 0 }
 
-  let q = sb.from('matriculas').select('aluno_id, turma_id, turmas ( serie )').eq('ano_letivo_id', ano.id).eq('status', 'ativa')
+  let q = sb.from('matriculas').select('aluno_id, turma_id, turmas ( serie )').in('ano_letivo_id', anos).eq('status', 'ativa')
   if (c.destino === 'turma') q = q.eq('turma_id', c.turma_id!)
   const { data: mats, error } = await q.limit(5000)
   if (error) throw new Error(error.message)

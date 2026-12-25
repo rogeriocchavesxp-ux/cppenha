@@ -96,14 +96,14 @@ function LinhaLivro({ l }: { l: Livro }) {
   return (
     <div style={{ borderTop: '1px solid var(--border-soft)' }}>
       <div className="flex items-start justify-between gap-4 px-5 py-4 flex-wrap">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1 basis-64">
           <p className="font-semibold">{l.titulo}</p>
           <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
             {[l.autor, l.editora, l.ano_publicacao, l.categoria].filter(Boolean).join(' · ') || '—'}
             {l.localizacao ? ` · Estante: ${l.localizacao}` : ''}{l.isbn ? ` · ISBN ${l.isbn}` : ''}
           </p>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-2 flex-wrap whitespace-nowrap shrink-0">
           <Badge variant={l.disponiveis > 0 ? 'success' : l.total > 0 ? 'warning' : 'default'}>
             {l.total === 0 ? 'Sem exemplares' : `${l.disponiveis} de ${l.total} disponíve${l.disponiveis === 1 ? 'l' : 'is'}`}
           </Badge>
@@ -190,18 +190,24 @@ function LinhaLivro({ l }: { l: Livro }) {
   )
 }
 
+const norm = (t: string | null) => (t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 export function BibliotecaAcervo({ livros }: { livros: Livro[] }) {
   const [novo, setNovo] = useState(false)
+  const [filtro, setFiltro] = useState('')
+  const f = norm(filtro.trim())
+  const visiveis = f ? livros.filter(l => [l.titulo, l.autor, l.editora, l.isbn, l.categoria].some(c => norm(c).includes(f))) : livros
   return (
     <>
-      <div className="flex justify-end mb-3">
+      <div className="flex justify-between items-center gap-3 mb-3 flex-wrap">
+        <input value={filtro} onChange={e => setFiltro(e.target.value)} placeholder="Filtrar a lista enquanto digita…" aria-label="Filtrar livros" style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 6, padding: '6px 10px', fontSize: 13, minWidth: 260 }} />
         {!novo && <Button size="sm" onClick={() => setNovo(true)}>Novo livro</Button>}
       </div>
       {novo && <Card className="mb-4"><h2 className="mb-3">Novo livro</h2><FormLivro onFim={() => setNovo(false)} /></Card>}
       <Card padding="none">
-        {livros.length === 0
+        {visiveis.length === 0
           ? <p className="text-sm py-12 text-center" style={{ color: 'var(--text-muted)' }}>Nenhum livro encontrado.</p>
-          : livros.map(l => <LinhaLivro key={l.id} l={l} />)}
+          : visiveis.map(l => <LinhaLivro key={l.id} l={l} />)}
       </Card>
     </>
   )

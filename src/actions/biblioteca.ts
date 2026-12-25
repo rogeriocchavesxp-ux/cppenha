@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { createSupabaseServer } from '@/lib/supabase-server'
+import { idsAnosVigentes } from '@/lib/ano-letivo'
 import type { EmprestimoLivro, Livro, ReservaLivro, Resultado, Tomador } from '@/types'
 
 class ErroUsuario extends Error {}
@@ -101,27 +102,22 @@ export async function listarReservas(): Promise<ReservaLivro[]> {
   }))
 }
 
-async function anoAtivoId(sb: Awaited<ReturnType<typeof exigirSecretaria>>) {
-  const { data } = await sb.from('anos_letivos').select('id').eq('ativo', true).maybeSingle()
-  return data?.id as string | undefined
-}
-
 async function turmasDosAlunos(sb: Awaited<ReturnType<typeof exigirSecretaria>>, alunoIds: string[]) {
   const mapa = new Map<string, string>()
-  const ano = await anoAtivoId(sb)
-  if (!alunoIds.length || !ano) return mapa
-  const { data } = await sb.from('matriculas').select('aluno_id, turmas ( nome )').eq('ano_letivo_id', ano).eq('status', 'ativa').in('aluno_id', [...new Set(alunoIds)])
+  const anos = await idsAnosVigentes(sb)
+  if (!alunoIds.length || !anos.length) return mapa
+  const { data } = await sb.from('matriculas').select('aluno_id, turmas ( nome )').in('ano_letivo_id', anos).eq('status', 'ativa').in('aluno_id', [...new Set(alunoIds)])
   for (const m of (data ?? []) as any[]) mapa.set(m.aluno_id, m.turmas?.nome ?? '')
   return mapa
 }
 
-// Lista fechada de quem pode pegar livro: só cadastros existentes. Aluno = matrícula ativa no ano letivo ativo.
+// Lista fechada de quem pode pegar livro: só cadastros existentes. Aluno = matrícula ativa no ano letivo vigente (ativo ou seguinte).
 export async function listarTomadores(): Promise<Tomador[]> {
   const sb = await exigirSecretaria()
-  const ano = await anoAtivoId(sb)
+  const anos = await idsAnosVigentes(sb)
   const [{ data: mats }, { data: perfis }] = await Promise.all([
-    ano
-      ? sb.from('matriculas').select('aluno_id, alunos ( id, nome_completo, matricula, ativo ), turmas ( nome )').eq('ano_letivo_id', ano).eq('status', 'ativa').limit(3000)
+    anos.length
+      ? sb.from('matriculas').select('aluno_id, alunos ( id, nome_completo, matricula, ativo ), turmas ( nome )').in('ano_letivo_id', anos).eq('status', 'ativa').limit(3000)
       : Promise.resolve({ data: [] as any[] }),
     sb.from('perfis').select('id, nome, papel').eq('ativo', true).order('nome').limit(500),
   ])
@@ -140,11 +136,9 @@ async function conferirTomador(sb: Awaited<ReturnType<typeof exigirSecretaria>>,
   if (t.tipo === 'aluno') {
     const { data: a } = await sb.from('alunos').select('id, ativo').eq('id', t.id).maybeSingle()
     if (!a?.ativo) throw new ErroUsuario('Aluno não encontrado no cadastro ou inativo.')
-    const ano = await anoAtivoId(sb)
-    if (ano) {
-      const { data: m } = await sb.from('matriculas').select('id').eq('aluno_id', t.id).eq('ano_letivo_id', ano).eq('status', 'ativa').maybeSingle()
-      if (!m) throw new ErroUsuario('Este aluno não tem matrícula ativa no ano letivo atual.')
-    }
+    const anos = await idsAnosVigentes(sb)
+    const { data: m } = await sb.from('matriculas').select('id').eq('aluno_id', t.id).in('ano_letivo_id', anos.length ? anos : ['00000000-0000-0000-0000-000000000000']).eq('status', 'ativa').limit(1)
+    if (!m?.length) throw new ErroUsuario('Este aluno não tem matrícula ativa no ano letivo vigente.')
   } else if (t.tipo === 'colaborador') {
     const { data: p } = await sb.from('perfis').select('id, ativo').eq('id', t.id).maybeSingle()
     if (!p?.ativo) throw new ErroUsuario('Colaborador não encontrado no cadastro ou inativo.')

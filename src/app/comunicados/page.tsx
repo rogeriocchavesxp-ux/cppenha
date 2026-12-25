@@ -25,7 +25,8 @@ export default async function ComunicadosPage({ searchParams }: Props) {
   const isStaff = GESTORES.includes(perfil.papel as any)
   const [turmasTodas, anos] = isStaff ? await Promise.all([listarTurmas().catch(() => []), listarAnosLetivos().catch(() => [])]) : [[], []]
   const anoAtivo = (anos as any[]).find(a => a.ativo)
-  const turmas = (turmasTodas as any[]).filter(t => !anoAtivo || t.ano_letivo_id === anoAtivo.id)
+  const vigentes = new Set((anos as any[]).filter(a => !anoAtivo || a.ano >= anoAtivo.ano).map(a => a.id))
+  const turmas = (turmasTodas as any[]).filter(t => vigentes.has(t.ano_letivo_id))
   const series = [...new Set(turmas.map(t => t.serie as string))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }))
 
   return (

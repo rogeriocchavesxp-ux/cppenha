@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/Card'
 import { BibliotecaAcervo } from '@/components/biblioteca/BibliotecaAcervo'
 import { TabelaEmprestimos, TabelaReservas } from '@/components/biblioteca/BibliotecaMovimento'
 import { listarLivros, listarEmprestimos, listarReservas } from '@/actions/biblioteca'
+import { listarTurmas } from '@/actions/turmas'
 
 const ABAS = [
   { chave: 'acervo', rotulo: 'Acervo' },
@@ -35,7 +36,8 @@ export default async function BibliotecaPage({ searchParams }: Props) {
     aba === 'reservas' ? tentar(listarReservas(), []) : Promise.resolve([]),
   ])
   const base = aba === 'emprestimos' && historico ? await tentar(listarEmprestimos(false), []) : abertos
-  const turmasLista = [...new Set(base.map(e => e.tomador_turma).filter((t): t is string => !!t))].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+  const turmasCadastro = aba === 'emprestimos' ? await tentar(listarTurmas(), []) : []
+  const turmasLista = [...new Set([...(turmasCadastro as any[]).map(t => t.nome as string), ...base.map(e => e.tomador_turma).filter((t): t is string => !!t)])].sort((a, b) => a.localeCompare(b, 'pt-BR'))
   const lista = turmaFiltro ? base.filter(e => e.tomador_turma === turmaFiltro) : base
   const atrasados = abertos.filter(e => e.atrasado).length
   const todosLivros = aba === 'acervo' ? livros : []
