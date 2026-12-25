@@ -64,3 +64,30 @@ export async function excluirFavorecido(id: string) {
     return {}
   }, 'favorecidos')
 }
+
+export type CompraFavorecido = {
+  id: string
+  descricao: string
+  categoria: string
+  competencia: string
+  data_pagamento: string | null
+  status: string
+  valor: number
+}
+
+export async function comprasDoFavorecido(id: string) {
+  return executar(async () => {
+    const sb = await exigirGestor()
+    if (!/^[0-9a-f-]{36}$/i.test(id)) throw new ErroUsuario('Favorecido inválido.')
+    const { data, error } = await sb
+      .from('despesas')
+      .select('id, descricao, categoria, competencia, data_pagamento, status, valor')
+      .eq('favorecido_id', id)
+      .order('competencia', { ascending: false })
+      .order('descricao')
+      .limit(1000)
+    if (error) throw new Error(error.message)
+    const compras: CompraFavorecido[] = (data ?? []).map(d => ({ ...d, valor: Number(d.valor) }))
+    return { compras }
+  }, 'favorecidos')
+}
