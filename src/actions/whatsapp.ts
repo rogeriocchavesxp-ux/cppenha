@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { createSupabaseServer } from '@/lib/supabase-server'
 import { exigirAdmin } from '@/lib/autorizacao'
-import { chaveConfigurada, normalizarTelefone, garantirContato, definirCampos, dispararFluxo, ErroBotConversa } from '@/lib/botconversa'
+import { chaveConfigurada, testarConexao, normalizarTelefone, garantirContato, definirCampos, dispararFluxo, ErroBotConversa } from '@/lib/botconversa'
 import type { ConfigWhatsApp, DestinatarioWhatsApp, MensagemWhatsApp, Resultado, TipoWhatsApp } from '@/types'
 
 class ErroUsuario extends Error {}
@@ -67,6 +67,14 @@ export async function salvarConfigWhatsApp(c: { envioAtivo: boolean; fluxoIntere
     if (error) throw new Error(error.message)
     revalidatePath('/secretaria/whatsapp')
     return {}
+  })
+}
+
+export async function testarConexaoBotConversa() {
+  return executar(async () => {
+    await exigirSecretaria()
+    if (!chaveConfigurada()) throw new ErroUsuario('A chave do BotConversa não está configurada no servidor.')
+    return await testarConexao()
   })
 }
 

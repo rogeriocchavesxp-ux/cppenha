@@ -93,3 +93,16 @@ export async function definirCampos(contatoId: number, campos: Record<string, st
 export async function dispararFluxo(contatoId: number, fluxoId: number) {
   await chamar(`/subscriber/${contatoId}/send_flow/`, 'POST', { flow: fluxoId })
 }
+
+export const CAMPOS_ESPERADOS = ['aluno', 'responsavel', 'serie', 'valor', 'vencimento', 'mes_referencia', 'aviso_titulo']
+
+// Chamada só de leitura: confirma que a chave é aceita e quais campos personalizados existem.
+export async function testarConexao() {
+  const r = await chamar<{ id: number; key: string }[]>('/custom_fields/', 'GET')
+  const existentes = (r.dados ?? []).map(c => c.key)
+  return {
+    totalCampos: existentes.length,
+    encontrados: CAMPOS_ESPERADOS.filter(c => existentes.includes(c)),
+    faltando: CAMPOS_ESPERADOS.filter(c => !existentes.includes(c)),
+  }
+}
