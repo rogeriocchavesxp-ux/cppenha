@@ -212,6 +212,7 @@ export type EmprestimoLivro = {
   tombo: string
   tomador_tipo: 'aluno' | 'colaborador'
   tomador_nome: string
+  tomador_turma: string | null
   emprestado_em: string
   prazo_devolucao: string
   devolvido_em: string | null

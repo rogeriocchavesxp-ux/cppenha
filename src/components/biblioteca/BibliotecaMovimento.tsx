@@ -43,7 +43,7 @@ export function TabelaEmprestimos({ itens, historico }: { itens: EmprestimoLivro
                 {itens.map(e => (
                   <tr key={e.id} style={{ borderTop: '1px solid var(--border-soft)' }}>
                     <td className="px-5 py-3 font-medium">{e.titulo}<p className="text-xs font-normal" style={{ color: 'var(--text-secondary)' }}>Tombo {e.tombo}</p></td>
-                    <td className="px-5 py-3">{e.tomador_nome}<p className="text-xs" style={{ color: 'var(--text-secondary)' }}>{e.tomador_tipo === 'aluno' ? 'Aluno' : 'Colaborador'}</p></td>
+                    <td className="px-5 py-3">{e.tomador_nome}<p className="text-xs" style={{ color: 'var(--text-secondary)' }}>{e.tomador_tipo === 'aluno' ? `Aluno${e.tomador_turma ? ' · ' + e.tomador_turma : ''}` : 'Colaborador'}</p></td>
                     <td className="px-5 py-3 whitespace-nowrap">{dataBr(e.emprestado_em)}</td>
                     <td className="px-5 py-3 whitespace-nowrap">{dataBr(e.prazo_devolucao)}</td>
                     <td className="px-5 py-3">

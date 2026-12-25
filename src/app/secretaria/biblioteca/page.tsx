@@ -13,7 +13,7 @@ const ABAS = [
   { chave: 'reservas', rotulo: 'Reservas' },
 ] as const
 
-type Props = { searchParams: Promise<{ aba?: string; q?: string; historico?: string }> }
+type Props = { searchParams: Promise<{ aba?: string; q?: string; historico?: string; turma?: string }> }
 
 export default async function BibliotecaPage({ searchParams }: Props) {
   const perfil = await getPerfil()
@@ -24,6 +24,7 @@ export default async function BibliotecaPage({ searchParams }: Props) {
   const aba = ABAS.some(a => a.chave === sp.aba) ? sp.aba! : 'acervo'
   const busca = (sp.q ?? '').slice(0, 80)
   const historico = sp.historico === '1'
+  const turmaFiltro = (sp.turma ?? '').slice(0, 60)
 
   let erro: string | null = null
   const tentar = <T,>(p: Promise<T>, vazio: T) => p.catch((e: unknown) => { erro = e instanceof Error ? e.message : 'erro desconhecido'; return vazio })
@@ -33,6 +34,9 @@ export default async function BibliotecaPage({ searchParams }: Props) {
     aba === 'emprestimos' ? tentar(listarEmprestimos(!historico), []) : tentar(listarEmprestimos(true), []),
     aba === 'reservas' ? tentar(listarReservas(), []) : Promise.resolve([]),
   ])
+  const base = aba === 'emprestimos' && historico ? await tentar(listarEmprestimos(false), []) : abertos
+  const turmasLista = [...new Set(base.map(e => e.tomador_turma).filter((t): t is string => !!t))].sort((a, b) => a.localeCompare(b, 'pt-BR'))
+  const lista = turmaFiltro ? base.filter(e => e.tomador_turma === turmaFiltro) : base
   const atrasados = abertos.filter(e => e.atrasado).length
   const todosLivros = aba === 'acervo' ? livros : []
 
@@ -85,12 +89,21 @@ export default async function BibliotecaPage({ searchParams }: Props) {
 
       {aba === 'emprestimos' && (
         <>
+          <form method="get" className="flex gap-3 mb-3 items-center flex-wrap">
+            <input type="hidden" name="aba" value="emprestimos" />
+            {historico && <input type="hidden" name="historico" value="1" />}
+            <select name="turma" defaultValue={turmaFiltro} aria-label="Turma" style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 6, padding: '6px 10px', fontSize: 13 }}>
+              <option value="">Todas as turmas</option>
+              {turmasLista.map(t => <option key={t} value={t}>{t}</option>)}
+            </select>
+            <button type="submit" className="text-xs font-semibold px-4 rounded-md cursor-pointer" style={{ background: 'var(--navy-900)', color: '#fff', height: 40 }}>Filtrar</button>
+          </form>
           <p className="text-sm mb-3">
             <Link href={`/secretaria/biblioteca?aba=emprestimos${historico ? '' : '&historico=1'}`} className="font-semibold underline">
               {historico ? 'Ver só os abertos' : 'Ver histórico completo'}
             </Link>
           </p>
-          <TabelaEmprestimos itens={historico ? await tentar(listarEmprestimos(false), []) : abertos} historico={historico} />
+          <TabelaEmprestimos itens={lista} historico={historico} />
         </>
       )}
 
