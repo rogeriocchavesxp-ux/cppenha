@@ -106,7 +106,7 @@ export function Topbar({ titulo, descricao, breadcrumb, acao, papel, nomeUsuario
         </div>
         <button
           onClick={handleLogout}
-          className="inline-flex items-center gap-2 text-xs font-semibold h-9 px-3 rounded-[var(--radius-sm)] transition-colors cursor-pointer hover:bg-[var(--surface-raised)]"
+          className="inline-flex items-center gap-2 text-xs font-semibold h-8 px-3 rounded-[var(--radius-sm)] transition-colors cursor-pointer hover:bg-[var(--surface-raised)]"
           style={{ color: 'var(--text-primary)', border: '1px solid var(--border)', background: 'var(--surface)' }}
         >
           <Icone nome="sair" tamanho={15} />

@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { MenuAcoes } from '@/components/ui/MenuAcoes'
 import { Card } from '@/components/ui/Card'
+import { ExportarDespesasCsv } from '@/components/financeiro/ExportarDespesasCsv'
 import { Input } from '@/components/ui/Input'
 import { criarDespesa, atualizarDespesa, marcarComoPaga, excluirDespesa, anexarComprovante, removerComprovante, linkComprovante } from '@/actions/despesas'
 import { CATEGORIAS_DESPESA } from '@/types'
@@ -201,9 +202,11 @@ function Linha({ d, anoPadrao, listas }: { d: Despesa; anoPadrao: number; listas
         {brl(d.valor)}
       </td>
       <td className="px-5 py-3">
-        <Badge variant={VARIANTE[d.status]}>{ROTULO[d.status]}</Badge>
-        {d.comprovante_path && <p className="text-xs mt-1" style={{ color: 'var(--green-600)' }}>com comprovante</p>}
-        {d.status === 'pago' && <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>{dataBr(d.data_pagamento)}</p>}
+        <div className="flex flex-col items-start gap-1">
+          <Badge variant={VARIANTE[d.status]}>{ROTULO[d.status]}</Badge>
+          {d.status === 'pago' && <span className="text-xs" style={{ color: 'var(--text-muted)' }}>{dataBr(d.data_pagamento)}</span>}
+          {d.comprovante_path && <span className="text-xs" style={{ color: 'var(--green-600)' }}>com comprovante</span>}
+        </div>
       </td>
       <td className="px-5 py-3">
         <input ref={arquivo} type="file" accept="application/pdf,image/jpeg,image/png" className="hidden" onChange={enviarArquivo} aria-label="Anexar comprovante" />
@@ -220,13 +223,17 @@ function Linha({ d, anoPadrao, listas }: { d: Despesa; anoPadrao: number; listas
   )
 }
 
-export function DespesasTabela({ despesas, anoPadrao, listas }: { despesas: Despesa[]; anoPadrao: number; listas: Listas }) {
+export function DespesasTabela({ despesas, anoPadrao, listas, filtros }: { despesas: Despesa[]; anoPadrao: number; listas: Listas; filtros?: React.ReactNode }) {
   const [novo, setNovo] = useState(false)
 
   return (
     <>
-      <div className="flex justify-end mb-4">
-        {!novo && <Button size="sm" onClick={() => setNovo(true)}>+ Nova despesa</Button>}
+      <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
+        <div>{filtros}</div>
+        <div className="flex items-center gap-2">
+          <ExportarDespesasCsv despesas={despesas} nome={`despesas-${anoPadrao}`} />
+          {!novo && <Button size="sm" onClick={() => setNovo(true)}>+ Nova despesa</Button>}
+        </div>
       </div>
       {novo && (
         <Card className="mb-5">

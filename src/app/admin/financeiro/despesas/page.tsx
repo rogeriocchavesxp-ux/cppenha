@@ -7,7 +7,6 @@ import { listarFavorecidos } from '@/actions/favorecidos'
 import { listarParcelamentos } from '@/actions/parcelamentos'
 import { FiltrosDespesas } from '@/components/financeiro/FiltrosDespesas'
 import { AbasFinanceiro } from '@/components/financeiro/AbasFinanceiro'
-import { ExportarDespesasCsv } from '@/components/financeiro/ExportarDespesasCsv'
 import { DespesasTabela } from '@/components/financeiro/DespesasTabela'
 import { CATEGORIAS_DESPESA } from '@/types'
 
@@ -79,7 +78,7 @@ export default async function DespesasPage({ searchParams }: Props) {
         {kpis.map(k => (
           <Card key={k.rotulo}>
             <p className="text-xs font-semibold uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.08em' }}>{k.rotulo}</p>
-            <p className="font-title text-[22px] sm:text-[30px] font-bold mt-1 leading-none break-words" style={{ color: k.cor, fontVariantNumeric: 'tabular-nums' }}>{k.valor}</p>
+            <p className="text-[22px] sm:text-[28px] font-bold mt-1 leading-none break-words" style={{ color: k.cor, fontVariantNumeric: 'tabular-nums' }}>{k.valor}</p>
           </Card>
         ))}
       </div>
@@ -109,12 +108,8 @@ export default async function DespesasPage({ searchParams }: Props) {
         </div>
       </Card>
 
-      <div className="mb-4 flex items-start justify-between gap-3 flex-wrap">
-        <FiltrosDespesas ano={ano} mes={mes} status={status} categoria={categoria} anos={ANOS} busca={busca} />
-        <ExportarDespesasCsv despesas={despesas} nome={`despesas-${ano}`} />
-      </div>
-
-      <DespesasTabela despesas={despesas} anoPadrao={ano} listas={listas} />
+<DespesasTabela despesas={despesas} anoPadrao={ano} listas={listas}
+        filtros={<FiltrosDespesas ano={ano} mes={mes} status={status} categoria={categoria} anos={ANOS} busca={busca} />} />
     </AppShell>
   )
 }
