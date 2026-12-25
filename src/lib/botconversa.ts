@@ -7,7 +7,7 @@ const BASE_URL = 'https://backend.botconversa.com.br/api/v1/webhook'
 export class ErroBotConversa extends Error {}
 
 export function chaveConfigurada() {
-  return !!process.env.BOTCONVERSA_API_KEY
+  return !!process.env.BOTCONVERSA_API_KEY?.trim()
 }
 
 // Telefone no formato da API: só dígitos, com DDI 55. Devolve null se não der para confiar no número.
@@ -19,7 +19,7 @@ export function normalizarTelefone(bruto: string | null | undefined): string | n
 }
 
 async function chamar<T>(caminho: string, metodo: 'GET' | 'POST', corpo?: unknown): Promise<{ status: number; dados: T | null }> {
-  const chave = process.env.BOTCONVERSA_API_KEY
+  const chave = process.env.BOTCONVERSA_API_KEY?.trim()
   if (!chave) throw new ErroBotConversa('BOTCONVERSA_API_KEY não configurada.')
   let res: Response
   try {
@@ -34,7 +34,14 @@ async function chamar<T>(caminho: string, metodo: 'GET' | 'POST', corpo?: unknow
     throw new ErroBotConversa('Sem resposta do BotConversa (rede ou tempo esgotado).')
   }
   if (res.status === 404) return { status: 404, dados: null }
-  if (res.status === 401 || res.status === 403) throw new ErroBotConversa('Chave de API do BotConversa recusada.')
+  if (res.status === 401 || res.status === 403) {
+    const corpo = (await res.text().catch(() => '')).slice(0, 300)
+    const html = /<html|<!doctype|cloudflare/i.test(corpo)
+    throw new ErroBotConversa(
+      `Chave de API do BotConversa recusada (HTTP ${res.status}${html ? ', resposta de bloqueio e não da API' : ''}). ` +
+      `A chave configurada no servidor tem ${chave.length} caracteres.`,
+    )
+  }
   if (!res.ok) {
     const txt = await res.text().catch(() => '')
     let msg = ''
