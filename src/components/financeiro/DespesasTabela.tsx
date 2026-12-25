@@ -204,7 +204,9 @@ function Linha({ d, anoPadrao, listas }: { d: Despesa; anoPadrao: number; listas
       <td className="px-5 py-3">
         <div className="flex flex-col items-start gap-1">
           <Badge variant={VARIANTE[d.status]}>{ROTULO[d.status]}</Badge>
-          {d.status === 'pago' && <span className="text-xs" style={{ color: 'var(--text-muted)' }}>{dataBr(d.data_pagamento)}</span>}
+          {d.status === 'pago' && (d.data_pagamento
+            ? <span className="text-xs" style={{ color: 'var(--text-muted)' }}>{dataBr(d.data_pagamento)}</span>
+            : <span className="text-xs" style={{ color: 'var(--amber-600)' }}>data não informada</span>)}
           {d.comprovante_path && <span className="text-xs" style={{ color: 'var(--green-600)' }}>com comprovante</span>}
         </div>
       </td>

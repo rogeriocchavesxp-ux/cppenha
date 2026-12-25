@@ -78,7 +78,7 @@ export default async function DespesasPage({ searchParams }: Props) {
         {kpis.map(k => (
           <Card key={k.rotulo}>
             <p className="text-xs font-semibold uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.08em' }}>{k.rotulo}</p>
-            <p className="text-[22px] sm:text-[28px] font-bold mt-1 leading-none break-words" style={{ color: k.cor, fontVariantNumeric: 'tabular-nums' }}>{k.valor}</p>
+            <p className="text-[22px] font-bold mt-1 leading-none whitespace-nowrap" style={{ color: k.cor, fontVariantNumeric: 'tabular-nums' }}>{k.valor}</p>
           </Card>
         ))}
       </div>
