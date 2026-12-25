@@ -44,6 +44,22 @@ export async function resumoFinanceiro(anoLetivoId?: string) {
   return { totalPago, qtdPendente, qtdAtrasado, valorPendente, total: rows.length }
 }
 
+export async function previaMensalidades(data: { ano_letivo_id: string; mes: number }) {
+  const sb = await createSupabaseServer()
+  const { data: mats, error } = await sb
+    .from('matriculas').select('aluno_id')
+    .eq('ano_letivo_id', data.ano_letivo_id).eq('status', 'ativa')
+  if (error) throw new Error(error.message)
+  const { data: ja, error: e2 } = await sb
+    .from('mensalidades').select('aluno_id')
+    .eq('ano_letivo_id', data.ano_letivo_id).eq('mes', data.mes)
+  if (e2) throw new Error(e2.message)
+  const existentes = new Set((ja ?? []).map(r => r.aluno_id))
+  const alunos = new Set((mats ?? []).map(m => m.aluno_id))
+  const novas = [...alunos].filter(a => !existentes.has(a)).length
+  return { alunos: alunos.size, novas, ignoradas: alunos.size - novas }
+}
+
 export async function gerarMensalidades(data: {
   ano_letivo_id: string
   mes: number
@@ -81,13 +97,14 @@ export async function gerarMensalidades(data: {
   }))
 
   // upsert — não duplica se já existir (unique: aluno_id, ano_letivo_id, mes)
-  const { error } = await sb
+  const { data: criadas, error } = await sb
     .from('mensalidades')
     .upsert(registros, { onConflict: 'aluno_id,ano_letivo_id,mes', ignoreDuplicates: true })
+    .select('id')
 
   if (error) throw new Error(error.message)
   revalidatePath('/admin/financeiro')
-  return { geradas: registros.length }
+  return { geradas: criadas?.length ?? 0, ignoradas: registros.length - (criadas?.length ?? 0) }
 }
 
 export async function registrarPagamento(id: string, valorPago?: number) {

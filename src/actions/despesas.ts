@@ -31,7 +31,7 @@ async function executar<T extends object>(fn: () => Promise<T>): Promise<Resulta
   }
 }
 
-export async function listarDespesas(filtro: { ano: number; mes?: number; status?: string; categoria?: string }): Promise<Despesa[]> {
+export async function listarDespesas(filtro: { ano: number; mes?: number; status?: string; categoria?: string; busca?: string }): Promise<Despesa[]> {
   const sb = await exigirGestor()
   let q = sb
     .from('despesas')
@@ -48,6 +48,9 @@ export async function listarDespesas(filtro: { ano: number; mes?: number; status
   }
   if (filtro.status && filtro.status !== 'todos') q = q.eq('status', filtro.status)
   if (filtro.categoria && filtro.categoria !== 'todas') q = q.eq('categoria', filtro.categoria)
+
+  const termo = (filtro.busca ?? '').replace(/[%_,()\\]/g, ' ').trim().slice(0, 80)
+  if (termo) q = q.or(`descricao.ilike.%${termo}%,observacao.ilike.%${termo}%`)
 
   const { data, error } = await q.limit(2000)
   if (error) throw new Error(error.message)

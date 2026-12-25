@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
-import { gerarMensalidades } from '@/actions/mensalidades'
+import { gerarMensalidades, previaMensalidades } from '@/actions/mensalidades'
 
 const selectStyle: React.CSSProperties = {
   background: 'var(--surface)', border: '1px solid var(--border)',
@@ -26,21 +26,49 @@ export function GerarMensalidadesForm({ anos, anoAtivoId }: Props) {
   const [loading, setLoading] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
   const [sucesso, setSucesso] = useState<string | null>(null)
+  const [previa, setPrevia] = useState<{ dados: Parametros; alunos: number; novas: number; ignoradas: number } | null>(null)
+
+  type Parametros = { ano_letivo_id: string; mes: number; valor: number; dia_vencimento: number; rotulo: string }
+
+  function lerForm(form: HTMLFormElement): Parametros {
+    const fd = new FormData(form)
+    const sel = form.elements.namedItem('ano_letivo_id') as HTMLSelectElement
+    return {
+      ano_letivo_id:  fd.get('ano_letivo_id') as string,
+      mes:            parseInt(fd.get('mes') as string, 10),
+      valor:          parseFloat(fd.get('valor') as string),
+      dia_vencimento: parseInt(fd.get('dia_vencimento') as string, 10),
+      rotulo: `${MES_OPCOES[parseInt(fd.get('mes') as string, 10) - 1]?.l}/${sel.selectedOptions[0]?.text.replace(' (ativo)', '')}`,
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setErro(null)
     setSucesso(null)
     setLoading(true)
-    const fd = new FormData(e.currentTarget)
     try {
-      const res = await gerarMensalidades({
-        ano_letivo_id:  fd.get('ano_letivo_id') as string,
-        mes:            parseInt(fd.get('mes') as string, 10),
-        valor:          parseFloat(fd.get('valor') as string),
-        dia_vencimento: parseInt(fd.get('dia_vencimento') as string, 10),
-      })
-      setSucesso(`${res.geradas} mensalidade(s) gerada(s) com sucesso.`)
+      const dados = lerForm(e.currentTarget)
+      if (!(dados.valor > 0)) throw new Error('Informe um valor maior que zero.')
+      const p = await previaMensalidades({ ano_letivo_id: dados.ano_letivo_id, mes: dados.mes })
+      if (p.alunos === 0) throw new Error('Nenhuma matrícula ativa neste ano letivo.')
+      setPrevia({ dados, ...p })
+    } catch (err: any) {
+      setErro(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function confirmar() {
+    if (!previa) return
+    setErro(null)
+    setLoading(true)
+    try {
+      const { rotulo: _r, ...d } = previa.dados
+      const res = await gerarMensalidades(d)
+      setSucesso(`${res.geradas} mensalidade(s) gerada(s)${res.ignoradas ? `; ${res.ignoradas} já existiam e foram mantidas` : ''}.`)
+      setPrevia(null)
       router.refresh()
     } catch (err: any) {
       setErro(err.message)
@@ -103,7 +131,24 @@ export function GerarMensalidadesForm({ anos, anoAtivoId }: Props) {
         </p>
       )}
 
-      <Button type="submit" loading={loading}>Gerar para todos os alunos ativos</Button>
+      {previa ? (
+        <div className="rounded-md p-3 text-sm flex flex-col gap-2" style={{ background: 'var(--amber-100)', border: '1px solid var(--border)' }} role="alertdialog" aria-label="Confirmar geração">
+          <p className="font-semibold">Confirmar geração de {previa.dados.rotulo}</p>
+          <p>
+            {previa.novas} mensalidade(s) nova(s) × {previa.dados.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+            {' '}= <strong>{(previa.novas * previa.dados.valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</strong>,
+            vencimento dia {previa.dados.dia_vencimento}.
+          </p>
+          {previa.ignoradas > 0 && <p className="text-xs">{previa.ignoradas} aluno(s) já têm mensalidade neste mês e não serão alterados.</p>}
+          {previa.novas === 0 && <p className="text-xs">Nada a gerar.</p>}
+          <div className="flex gap-2">
+            <Button type="button" loading={loading} disabled={previa.novas === 0} onClick={confirmar}>Confirmar e gerar</Button>
+            <Button type="button" variant="secondary" onClick={() => setPrevia(null)}>Cancelar</Button>
+          </div>
+        </div>
+      ) : (
+        <Button type="submit" loading={loading}>Ver prévia da geração</Button>
+      )}
     </form>
   )
 }

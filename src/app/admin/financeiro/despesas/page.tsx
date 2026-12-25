@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/Card'
 import { listarDespesas } from '@/actions/despesas'
 import { FiltrosDespesas } from '@/components/financeiro/FiltrosDespesas'
 import { AbasFinanceiro } from '@/components/financeiro/AbasFinanceiro'
+import { ExportarDespesasCsv } from '@/components/financeiro/ExportarDespesasCsv'
 import { DespesasTabela } from '@/components/financeiro/DespesasTabela'
 import { CATEGORIAS_DESPESA } from '@/types'
 
@@ -12,7 +13,7 @@ const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', curren
 const MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez']
 const ANOS = [2026, 2027, 2028]
 
-type Props = { searchParams: Promise<{ ano?: string; mes?: string; status?: string; categoria?: string }> }
+type Props = { searchParams: Promise<{ ano?: string; mes?: string; status?: string; categoria?: string; busca?: string }> }
 
 export default async function DespesasPage({ searchParams }: Props) {
   const perfil = await getPerfil()
@@ -26,8 +27,10 @@ export default async function DespesasPage({ searchParams }: Props) {
   const status = ['pago', 'previsto', 'cancelado'].includes(sp.status ?? '') ? sp.status! : 'todos'
   const categoria = (CATEGORIAS_DESPESA as readonly string[]).includes(sp.categoria ?? '') ? sp.categoria! : 'todas'
 
+  const busca = (sp.busca ?? '').slice(0, 80)
+
   let erro: string | null = null
-  const despesas = await listarDespesas({ ano, mes: mes || undefined, status, categoria })
+  const despesas = await listarDespesas({ ano, mes: mes || undefined, status, categoria, busca })
     .catch((e: unknown) => { erro = e instanceof Error ? e.message : 'erro desconhecido'; return [] })
 
   const validas = despesas.filter(d => d.status !== 'cancelado')
@@ -98,8 +101,9 @@ export default async function DespesasPage({ searchParams }: Props) {
         </div>
       </Card>
 
-      <div className="mb-4">
-        <FiltrosDespesas ano={ano} mes={mes} status={status} categoria={categoria} anos={ANOS} />
+      <div className="mb-4 flex items-start justify-between gap-3 flex-wrap">
+        <FiltrosDespesas ano={ano} mes={mes} status={status} categoria={categoria} anos={ANOS} busca={busca} />
+        <ExportarDespesasCsv despesas={despesas} nome={`despesas-${ano}`} />
       </div>
 
       <DespesasTabela despesas={despesas} anoPadrao={ano} />
