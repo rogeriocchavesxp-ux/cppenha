@@ -5,7 +5,6 @@ import { AppShell } from '@/components/layout/AppShell'
 import { Card } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { listarMeusFilhos, mensalidadesDoAluno } from '@/actions/responsaveis'
-import { PagarBtn } from '@/components/financeiro/PagarBtn'
 
 type Props = { searchParams: Promise<{ aluno?: string }> }
 
@@ -34,6 +33,24 @@ export default async function FinanceiroPage({ searchParams }: Props) {
     ? (filhos.find((r: any) => r.alunos?.id === alunoId) as any)
     : (filhos[0] as any)
   if (!alunoSelecionado) redirect('/pais')
+
+  if (!alunoSelecionado.financeiro) {
+    return (
+      <AppShell
+        papel={perfil.papel}
+        nomeUsuario={perfil.nome}
+        titulo="Financeiro"
+        breadcrumb={[{ label: 'Início', href: '/pais' }, { label: 'Financeiro' }]}
+      >
+        <Card>
+          <p className="text-sm text-center py-8" style={{ color: 'var(--text-muted)' }}>
+            As informações financeiras ficam disponíveis apenas para o responsável financeiro do aluno.
+            Em caso de dúvida, procure a secretaria.
+          </p>
+        </Card>
+      </AppShell>
+    )
+  }
 
   const mensalidades = await mensalidadesDoAluno(alunoSelecionado.alunos.id).catch(() => [])
 
@@ -92,6 +109,10 @@ export default async function FinanceiroPage({ searchParams }: Props) {
         </Card>
       </div>
 
+      <p className="text-xs mb-3" style={{ color: 'var(--text-muted)' }}>
+        Consulta das mensalidades. Para pagar ou pedir segunda via, procure a secretaria.
+      </p>
+
       {/* Tabela de mensalidades */}
       {mensalidades.length > 0 ? (
         <Card padding="none">
@@ -128,11 +149,6 @@ export default async function FinanceiroPage({ searchParams }: Props) {
                       <Badge variant={STATUS_BADGE[m.status] ?? 'default'}>
                         {STATUS_LABEL[m.status] ?? m.status}
                       </Badge>
-                    </td>
-                    <td className="px-5 py-3">
-                      {['pendente', 'atrasado'].includes(m.status) && (
-                        <PagarBtn mensalidadeId={m.id} />
-                      )}
                     </td>
                   </tr>
                 ))}

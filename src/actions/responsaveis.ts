@@ -111,6 +111,7 @@ export async function mensalidadesDoAluno(alunoId: string) {
     .select('id')
     .eq('perfil_id', session.user.id)
     .eq('aluno_id', alunoId)
+    .eq('financeiro', true)
     .single()
   if (!resp) throw new Error('Acesso negado')
 

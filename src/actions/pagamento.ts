@@ -7,6 +7,7 @@ const INFINITEPAY_HANDLE = process.env.INFINITEPAY_HANDLE ?? ''
 const INFINITEPAY_TOKEN  = process.env.INFINITEPAY_TOKEN  ?? ''
 
 export async function gerarLinkPagamento(mensalidadeId: string): Promise<string> {
+  if (process.env.PAGAMENTO_ONLINE_ATIVO !== 'true') throw new Error('Pagamento online indisponível no momento.')
   const sb = await createSupabaseServer()
 
   const { data: m, error } = await sb
@@ -33,7 +34,7 @@ export async function gerarLinkPagamento(mensalidadeId: string): Promise<string>
     name:         `Mensalidade ${mes}/${ano}`,
     description:  `Aluno: ${nome} · Matrícula: ${matricula}`,
     redirect_url: `${appUrl}/pais/financeiro?pago=1&mensalidade=${mensalidadeId}`,
-    webhook_url:  `${appUrl}/api/webhook/infinitepay`,
+    webhook_url:  `${appUrl}/api/webhook/infinitepay?s=${encodeURIComponent(process.env.INFINITEPAY_WEBHOOK_SECRET ?? '')}`,
     external_id:  mensalidadeId,
   }
 

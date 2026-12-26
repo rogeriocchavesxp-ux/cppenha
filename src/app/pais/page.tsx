@@ -5,6 +5,7 @@ import { AppShell } from '@/components/layout/AppShell'
 import { Card } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { listarMeusFilhos } from '@/actions/responsaveis'
+import { escolherMatriculaVigente } from '@/lib/ano-letivo'
 import { listarComunicados } from '@/actions/comunicados'
 
 const TURNO_LABEL: Record<string, string> = { manha: 'Manhã', tarde: 'Tarde', integral: 'Integral' }
@@ -32,9 +33,7 @@ export default async function PaisPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
             {filhos.map((r: any) => {
               const aluno = r.alunos
-              const matriculaAtiva = (aluno?.matriculas ?? []).find(
-                (m: any) => m.status === 'ativa' && m.anos_letivos?.ativo
-              )
+              const matriculaAtiva: any = escolherMatriculaVigente(aluno?.matriculas)
               return (
                 <Card key={r.id}>
                   <div className="flex items-start justify-between mb-4">
