@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { getPerfil } from '@/lib/supabase-server'
 import { AppShell } from '@/components/layout/AppShell'
+import { ValorAjustavel } from '@/components/ui/ValorAjustavel'
 import { Card } from '@/components/ui/Card'
 import { listarDespesas } from '@/actions/despesas'
 import { listarFavorecidos } from '@/actions/favorecidos'
@@ -78,7 +79,7 @@ export default async function DespesasPage({ searchParams }: Props) {
         {kpis.map(k => (
           <Card key={k.rotulo}>
             <p className="text-xs font-semibold uppercase" style={{ color: 'var(--text-muted)', letterSpacing: '0.08em' }}>{k.rotulo}</p>
-            <p className="text-[22px] font-bold mt-1 leading-none whitespace-nowrap" style={{ color: k.cor, fontVariantNumeric: 'tabular-nums' }}>{k.valor}</p>
+            <div className="mt-1"><ValorAjustavel cor={k.cor} max={28}>{k.valor}</ValorAjustavel></div>
           </Card>
         ))}
       </div>

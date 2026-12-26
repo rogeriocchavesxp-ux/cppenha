@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { getPerfil } from '@/lib/supabase-server'
 import { AppShell } from '@/components/layout/AppShell'
 import { AbasFinanceiro } from '@/components/financeiro/AbasFinanceiro'
+import { ValorAjustavel } from '@/components/ui/ValorAjustavel'
 import { Card } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'
 import { listarMensalidades, resumoFinanceiro, atualizarAtrasadas } from '@/actions/mensalidades'
@@ -54,15 +55,11 @@ export default async function FinanceiroAdminPage({ searchParams }: Props) {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <Card>
           <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Recebido</p>
-          <p className="text-2xl font-bold mt-1" style={{ color: 'var(--green-600)', fontVariantNumeric: 'tabular-nums' }}>
-            {fmt(resumo.totalPago)}
-          </p>
+          <div className="mt-1"><ValorAjustavel cor="var(--green-600)" max={24}>{fmt(resumo.totalPago)}</ValorAjustavel></div>
         </Card>
         <Card>
           <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Em aberto</p>
-          <p className="text-2xl font-bold mt-1" style={{ color: resumo.valorPendente > 0 ? 'var(--red-600)' : 'var(--text-primary)', fontVariantNumeric: 'tabular-nums' }}>
-            {fmt(resumo.valorPendente)}
-          </p>
+          <div className="mt-1"><ValorAjustavel cor={resumo.valorPendente > 0 ? 'var(--red-600)' : 'var(--text-primary)'} max={24}>{fmt(resumo.valorPendente)}</ValorAjustavel></div>
         </Card>
         <Card>
           <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Atrasadas</p>
