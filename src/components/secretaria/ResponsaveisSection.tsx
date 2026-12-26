@@ -10,6 +10,7 @@ import {
   atualizarResponsavel,
   removerResponsavel,
 } from '@/actions/responsaveis'
+import { convidarResponsavel, alternarAcessoResponsavel } from '@/actions/acesso-pais'
 
 const PARENTESCOS = ['Pai', 'Mãe', 'Avô', 'Avó', 'Tio', 'Tia', 'Padrasto', 'Madrasta', 'Outro']
 
@@ -31,6 +32,7 @@ type Responsavel = {
   telefone?: string | null
   email?: string | null
   financeiro: boolean
+  acesso?: 'sem' | 'ativo' | 'revogado'
 }
 
 interface Props {
@@ -114,6 +116,29 @@ export function ResponsaveisSection({ alunoId, responsaveis }: Props) {
     })
   }
 
+  const [aviso, setAviso] = useState<{ tipo: 'ok' | 'erro'; texto: string } | null>(null)
+
+  function convidar(r: Responsavel) {
+    const novo = r.acesso !== 'ativo'
+    if (!confirm(`${novo ? 'Enviar o convite de acesso ao portal' : 'Reenviar o acesso'} para ${r.email}?`)) return
+    setAviso(null)
+    startTransition(async () => {
+      const res = await convidarResponsavel(r.id)
+      if (!res.ok) setAviso({ tipo: 'erro', texto: res.erro })
+      else { setAviso({ tipo: 'ok', texto: `E-mail enviado para ${res.email}.` }); router.refresh() }
+    })
+  }
+
+  function alternarAcesso(r: Responsavel, ativo: boolean) {
+    if (!ativo && !confirm(`Revogar o acesso de ${r.nome} ao portal? Ele deixa de entrar e de ver os dados.`)) return
+    setAviso(null)
+    startTransition(async () => {
+      const res = await alternarAcessoResponsavel(r.id, ativo)
+      if (!res.ok) setAviso({ tipo: 'erro', texto: res.erro })
+      else router.refresh()
+    })
+  }
+
   function remover(id: string, nome: string) {
     if (!confirm(`Remover ${nome} como responsável?`)) return
     startTransition(async () => {
@@ -127,6 +152,14 @@ export function ResponsaveisSection({ alunoId, responsaveis }: Props) {
       {responsaveis.length === 0 && !mostrando && (
         <p className="text-sm text-center py-4" style={{ color: 'var(--text-muted)' }}>
           Nenhum responsável cadastrado.
+        </p>
+      )}
+
+      {aviso && (
+        <p role="alert" className="text-xs px-3 py-2 rounded-md" style={aviso.tipo === 'ok'
+          ? { background: 'var(--green-100)', color: 'var(--green-600)' }
+          : { background: 'var(--red-100)', color: 'var(--red-600)' }}>
+          {aviso.texto}
         </p>
       )}
 
@@ -147,6 +180,16 @@ export function ResponsaveisSection({ alunoId, responsaveis }: Props) {
               >
                 {r.parentesco}
               </span>
+              {r.acesso && r.acesso !== 'sem' && (
+                <span
+                  className="text-xs px-2 py-0.5 rounded-full font-medium"
+                  style={r.acesso === 'ativo'
+                    ? { background: 'var(--navy-50)', color: 'var(--navy-700)' }
+                    : { background: 'var(--red-100)', color: 'var(--red-600)' }}
+                >
+                  {r.acesso === 'ativo' ? 'Acesso ao portal' : 'Acesso revogado'}
+                </span>
+              )}
               {r.financeiro && (
                 <span
                   className="text-xs px-2 py-0.5 rounded-full font-medium"
@@ -168,6 +211,9 @@ export function ResponsaveisSection({ alunoId, responsaveis }: Props) {
           <div className="shrink-0">
             <MenuAcoes carregando={isPending} itens={[
               { rotulo: 'Editar', onClick: () => abrirEditar(r) },
+              { rotulo: r.acesso === 'ativo' ? 'Reenviar acesso ao portal' : 'Convidar para o portal', onClick: () => convidar(r), desabilitado: !r.email || r.acesso === 'revogado' },
+              { rotulo: 'Revogar acesso ao portal', onClick: () => alternarAcesso(r, false), oculto: r.acesso !== 'ativo' },
+              { rotulo: 'Reativar acesso ao portal', onClick: () => alternarAcesso(r, true), oculto: r.acesso !== 'revogado' },
               { rotulo: 'Remover', onClick: () => remover(r.id, r.nome), perigo: true, separador: true },
             ]} />
           </div>

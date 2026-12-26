@@ -2,6 +2,7 @@
 
 import { createSupabaseServer, getSession } from '@/lib/supabase-server'
 import { revalidatePath } from 'next/cache'
+import { situacaoAcessoResponsaveis } from '@/actions/acesso-pais'
 
 // ── Portal dos pais ──────────────────────────────────────────────────────────
 
@@ -137,7 +138,12 @@ export async function listarResponsaveisPorAluno(alunoId: string) {
     .order('criado_em')
 
   if (error) throw new Error(error.message)
-  return data ?? []
+  const lista = data ?? []
+  const situacao = await situacaoAcessoResponsaveis(lista.map(r => r.perfil_id as string).filter(Boolean)).catch(() => ({} as Record<string, boolean>))
+  return lista.map(r => ({
+    ...r,
+    acesso: r.perfil_id ? (situacao[r.perfil_id] === false ? 'revogado' : 'ativo') : 'sem',
+  })) as ((typeof lista)[number] & { acesso: 'sem' | 'ativo' | 'revogado' })[]
 }
 
 export async function criarResponsavel(payload: {
