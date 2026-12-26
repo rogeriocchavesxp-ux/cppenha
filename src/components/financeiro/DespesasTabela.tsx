@@ -210,7 +210,7 @@ function Linha({ d, anoPadrao, listas }: { d: Despesa; anoPadrao: number; listas
           {d.comprovante_path && <span className="text-xs" style={{ color: 'var(--green-600)' }}>com comprovante</span>}
         </div>
       </td>
-      <td className="px-5 py-3">
+      <td className="px-3 py-3 sticky right-0" style={{ background: 'var(--surface)' }}>
         <input ref={arquivo} type="file" accept="application/pdf,image/jpeg,image/png" className="hidden" onChange={enviarArquivo} aria-label="Anexar comprovante" />
         <MenuAcoes carregando={isPending} itens={[
           { rotulo: 'Marcar como paga', onClick: pagar, oculto: d.status !== 'previsto' },

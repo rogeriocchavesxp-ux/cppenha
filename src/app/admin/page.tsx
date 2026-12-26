@@ -46,7 +46,7 @@ export default async function AdminPage() {
   const kpis = [
     { label: 'Alunos ativos',    valor: String(totalAlunos ?? 0), href: '/secretaria/alunos' },
     { label: 'Turmas',           valor: String(totalTurmas ?? 0), href: '/secretaria/turmas' },
-    { label: 'Pré-matrículas',   valor: String(preAbertas),       href: '/secretaria/pre-matriculas', nota: `${contar('matriculado')} matriculado(s)` },
+    { label: 'Pré-matrículas abertas',   valor: String(preAbertas),       href: '/secretaria/pre-matriculas', nota: `${contar('interessado')} interessados · ${contar('matriculado')} matriculado(s)` },
     { label: 'Atrasadas',        valor: String(financeiro.qtdAtrasado), href: '/admin/financeiro?status=atrasado', destaque: financeiro.qtdAtrasado > 0, nota: 'mensalidades' },
   ]
 
