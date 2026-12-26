@@ -104,6 +104,12 @@ export async function proxy(request: NextRequest) {
     return redirecionar(new URL(PAPEL_HOME[papel], request.url), middleware.response)
   }
 
+  // Responsável que ainda não aceitou os termos: só vê a página de aceite.
+  // (null explícito = pendente; coluna inexistente = regra desligada)
+  if (papel === 'pai' && perfil.termos_aceitos_em === null && !path.startsWith('/pais/termos')) {
+    return redirecionar(new URL('/pais/termos', request.url), middleware.response)
+  }
+
   return liberar(request, middleware, perfil)
 }
 
